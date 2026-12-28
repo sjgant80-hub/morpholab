@@ -8,8 +8,6 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      files: ${{ steps.list.outputs.files }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,17 +28,25 @@ jobs:
         run: node scripts/science.mjs --offline
       - name: the walk record passed on this page
         run: node scripts/walk.mjs --check
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - name: the gated kernels, for the mutation matrix below
         id: list
         run: echo "files=$(node scripts/gates.mjs --list)" >> "$GITHUB_OUTPUT"
   mutation:
-    needs: gate
+    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        file: ${{ fromJSON(needs.gate.outputs.files) }}
+        file: ${{ fromJSON(needs.list.outputs.files) }}
     name: mutation gate · ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
