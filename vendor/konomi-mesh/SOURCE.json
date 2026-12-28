@@ -8,9 +8,19 @@
    "sha256": "a6067bc3d7f16fb91ca74a9456ffc50509261fb2dcfe3c886d4eee5d246aa947"
   }
  },
- "rungs": {
-  "file": "rungs.json",
-  "readFrom": "RUNGS and ORDER as ladder.mjs exports them",
-  "sha256": "02a157c78ee8f66bb71db06148f4a03208069f2d5dc30d46b5311d3c9dce0383"
- }
+ "cores": [
+  {
+   "file": "rungs-core.mjs",
+   "cutFrom": "ladder.mjs",
+   "names": [
+    "RUNGS",
+    "ORDER"
+   ],
+   "exports": [
+    "RUNGS",
+    "ORDER"
+   ],
+   "sha256": "23c04e6909623ab20ad48896be1511b590029bc55d152becad528a5ee0185cf9"
+  }
+ ]
 }

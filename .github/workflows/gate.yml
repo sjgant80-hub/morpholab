@@ -1,29 +1,42 @@
 name: gate
-# Built from the house standard: tests (the page build and the ship gate among them), the seal, a mutation witness
-# that must be CLEAN on every gated file with the counts committed in data/gates.json, the estate genome's birth check,
-# and the quantum gate, which re-scans every build for a lock a quantum computer breaks.
+# Everything the page claims is held here, on GitHub's own runner: the tests (the fuzz table and the page build among
+# them), the seal, the vendored organs byte for byte, the mutation gate CLEAN on every kernel (one job a kernel, the
+# counts as committed), the graphics-card records, the page and the papers rebuilt from the records, the walk through
+# the built page in headless Chrome, the estate genome's birth check, and the quantum gate.
 on: [push, pull_request, workflow_dispatch]
 jobs:
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       files: ${{ steps.list.outputs.files }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: tests (the page build and the house standard among them)
-        run: node --test test/*.test.mjs
-      - name: nothing sealed has changed
+      - name: the seal holds
         run: node scripts/seal.mjs --check
-      - name: the committed gate record lists every gated file, each CLEAN
+      - name: the vendored organs are byte for byte, and every core is its own extraction
+        run: node scripts/vendor.mjs --check
+      - name: the tests (every kernel, the fuzz table, the page build, the house standard, the sealed run made again)
+        run: node --test test/*.test.mjs
+      - name: the committed gate record lists every gated kernel, each CLEAN on its current bytes
         run: node scripts/gates.mjs --record
-      - name: the gated files, for the mutation gate below
+      - name: the graphics card's records are on these bytes, and no shader mutant is unexplained
+        run: node scripts/gpu-parity.mjs --check && node scripts/wgsl-gate.mjs --check && node scripts/adapters.mjs --check
+      - name: the page, the papers and the genome cell's cases are what the records produce
+        run: node scripts/make-page.mjs --check && node scripts/make-docs.mjs --check && node scripts/make-seed.mjs --check
+      - name: the science record names a source for every figure
+        run: node scripts/science.mjs --offline
+      - name: the walk record passed on this page
+        run: node scripts/walk.mjs --check
+      - name: the gated kernels, for the mutation matrix below
         id: list
         run: echo "files=$(node scripts/gates.mjs --list)" >> "$GITHUB_OUTPUT"
   mutation:
     needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -33,10 +46,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: CLEAN, with the counts as committed
-        run: |
-          git clone --depth 1 --branch v0.6 https://github.com/sjgant80-hub/witness.git .witness
-          node scripts/gates.mjs --witness .witness/witness.mjs --check --only "${{ matrix.file }}"
+      - name: CLEAN on this runner, with the counts as committed (witness is vendored, pinned by SHA-256)
+        run: node scripts/gates.mjs --check --only "${{ matrix.file }}"
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: the built page, walked by headless Chrome with a real pointer, on the software adapter
+        env:
+          ML_CHROME_ARGS: --no-sandbox --enable-unsafe-swiftshader
+        run: node scripts/walk.mjs --swiftshader
   genome:
     runs-on: ubuntu-latest
     steps:

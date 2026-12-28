@@ -1,0 +1,184 @@
+{
+ "v": "morpholab-gpu-parity/1",
+ "when": "2026-12-28T20:06:46.104Z",
+ "file": "page/field-gpu.js",
+ "sha256": "95f293d14c776204fe2b8fe0f53efc98c9c598abecd06fcd88709ee8c09f68b9",
+ "kernel": "3f1385565219fd08f1309392decb4a4baad9941b06c6dd5e4c9361bdb41ec686",
+ "adapter": "google swiftshader (software)",
+ "software": true,
+ "ok": true,
+ "scenes": 18,
+ "checks": 24302192,
+ "worst": 0,
+ "fails": [],
+ "each": [
+  {
+   "name": "a body growing from one cell",
+   "checks": 1368900,
+   "cells": 295,
+   "digest": "81b846c6e8671363",
+   "ok": true
+  },
+  {
+   "name": "a grown body, cut by a third, healing",
+   "checks": 2725710,
+   "cells": 319,
+   "digest": "749dc3736d8d1208",
+   "ok": true
+  },
+  {
+   "name": "even rungs, cut and healing",
+   "checks": 2240160,
+   "cells": 364,
+   "digest": "29b695eb58bfdbd2",
+   "ok": true
+  },
+  {
+   "name": "random rungs growing",
+   "checks": 1098500,
+   "cells": 260,
+   "digest": "85d1b6797013dabd",
+   "ok": true
+  },
+  {
+   "name": "the voltage flattened at the cut",
+   "checks": 2869750,
+   "cells": 522,
+   "digest": "1769feac7c81203f",
+   "ok": true
+  },
+  {
+   "name": "the stored blueprint regrowing",
+   "checks": 992680,
+   "cells": 311,
+   "digest": "f5b95d5d90fac687",
+   "ok": true
+  },
+  {
+   "name": "no junctions, growing",
+   "checks": 710970,
+   "cells": 197,
+   "digest": "2736cd1e3f4c8324",
+   "ok": true
+  },
+  {
+   "name": "no junctions, cut",
+   "checks": 226200,
+   "cells": 174,
+   "digest": "76c6a9b436833066",
+   "ok": true
+  },
+  {
+   "name": "no survival, cut and healing",
+   "checks": 915720,
+   "cells": 196,
+   "digest": "d47e55d059c4a6c8",
+   "ok": true
+  },
+  {
+   "name": "63 channels, growing",
+   "checks": 436920,
+   "cells": 225,
+   "digest": "ee6eb82709d8650d",
+   "ok": true
+  },
+  {
+   "name": "255 channels, growing",
+   "checks": 1707960,
+   "cells": 225,
+   "digest": "0eb55e13519e397b",
+   "ok": true
+  },
+  {
+   "name": "a genome with drawn-out lobes and pulls",
+   "checks": 1436500,
+   "cells": 298,
+   "digest": "c3d6bd172f22a006",
+   "ok": true
+  },
+  {
+   "name": "a hole painted through the middle, organiser and all",
+   "checks": 2416570,
+   "cells": 311,
+   "digest": "54343669dfb2f165",
+   "ok": true
+  },
+  {
+   "name": "a rough field: big, small and negative numbers, 127 channels",
+   "checks": 53040,
+   "cells": 51,
+   "digest": "ed7e5c0129698510",
+   "ok": true
+  },
+  {
+   "name": "a rough field, 63 channels",
+   "checks": 26928,
+   "cells": 51,
+   "digest": "244e5aa460bc5c25",
+   "ok": true
+  },
+  {
+   "name": "a rough field, 255 channels",
+   "checks": 105264,
+   "cells": 51,
+   "digest": "ba8fe4d2e97fd449",
+   "ok": true
+  },
+  {
+   "name": "a bigger body growing",
+   "checks": 4482530,
+   "cells": 806,
+   "digest": "d50776eb75162ed7",
+   "ok": true
+  },
+  {
+   "name": "a rough field of more than a thousand cells",
+   "checks": 487890,
+   "cells": 1251,
+   "digest": "ee0a3ab1645f9e4a",
+   "ok": true
+  }
+ ],
+ "negatives": {
+  "total": 5,
+  "caught": 5,
+  "list": [
+   {
+    "number": "DIFF",
+    "is": 3,
+    "setTo": 4,
+    "noticed": true,
+    "by": "a grown body, cut by a third, healing: channel 0 at site 1451: kernel 408046, card 472282"
+   },
+   {
+    "number": "LEAK",
+    "is": 6,
+    "setTo": 5,
+    "noticed": true,
+    "by": "a grown body, cut by a third, healing: channel 0 at site 1451: kernel 408046, card 381475"
+   },
+   {
+    "number": "VDIFF",
+    "is": 5,
+    "setTo": 6,
+    "noticed": true,
+    "by": "a grown body, cut by a third, healing: voltage at site 1451: kernel 13313, card 13312"
+   },
+   {
+    "number": "VLEAK",
+    "is": 1,
+    "setTo": 2,
+    "noticed": true,
+    "by": "a grown body, cut by a third, healing: voltage at site 1451: kernel 13313, card 13316"
+   },
+   {
+    "number": "ESH",
+    "is": 6,
+    "setTo": 7,
+    "noticed": true,
+    "by": "a grown body, cut by a third, healing: inhibitor at site 1451: kernel 441973, card 220957"
+   }
+  ]
+ },
+ "seconds": 24
+}

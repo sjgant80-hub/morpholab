@@ -9,7 +9,7 @@ export const MODEL = Object.freeze({
   R1SQ: 36,              // squared radius of the root lobe, in sites
   // the signal field, in whole numbers: an organiser holds (its share of AMP) on its lit channels; each substep a
   // channel moves (neighbours - mine) >> DIFF across its junctions and loses mine >> LEAK
-  AMP: 1 << 20, DIFF: 3, LEAK: 9, SUB: 4,
+  AMP: 1 << 20, DIFF: 3, LEAK: 6, SUB: 4,
   ESH: 6,                // the inhibitor a cell feels is the sum over channels of (channel >> ESH)
   // the voltage: a cell rests at VTOP - level * VSTEP, pulled to rest by (rest - V) >> VLEAK and to its neighbours by
   // (neighbours - mine) >> VDIFF. A regrown cell has no rest of its own.
@@ -23,7 +23,7 @@ export const MODEL = Object.freeze({
   STARVE: 40,            // ticks a woken cell survives without hearing its own lobe
   CUT_PCT: 30,           // the sealed excision, per cent of the body's cells
   GROW_MAX: 1200,        // step budget for growing to maturity
-  HEAL_MAX: 600,         // step budget for healing
+  HEAL_MAX: 300,         // step budget for healing
 });
 
 // the arms. `ladder` is the rung spacing; `blind` drops the survival share (every lobe the same volume, no floor);

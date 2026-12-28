@@ -1,100 +1,88 @@
-// make-page.mjs — build index.html in two steps.
-//   1 build()   page/template.html with every kernel inlined byte for byte in its own scope (its import lines rewritten
-//               to read the scopes before it, its "export " keywords and default-export line dropped), then the page script
-//   2 bake()    run that same page script here, over a stand-in for the page, and write what it renders (every number,
-//               receipt and row from the recorded run) into the HTML. So the page reads the same with scripts off,
-//               and nothing ships as a bare placeholder: a value no run has measured reads "not measured yet".
-// In the browser the script renders again from the same data. test/page.test.mjs checks index.html is this build exactly.
-//   node scripts/make-page.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// make-page.mjs — BUILD THE PAGE. One index.html: the gated kernels, byte for byte, each in its own scope (the code the
+// witness gate mutates IS the code the page runs), the field step for the graphics card, the renderer, the tank's hands,
+// and the record baked in from the files the runs wrote (src/claims.mjs). Nothing on the page is typed here by hand.
+// (The method is konomi-colony's scripts/make-page.mjs.)
+//   node scripts/make-page.mjs            write index.html, sw.js, manifest.webmanifest
+//   node scripts/make-page.mjs --check    (CI) the committed index.html, sw.js and manifest are exactly what this build produces
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { posix, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { load, facts, sections } from '../src/claims.mjs';
 
-// [namespace, file] in dependency order; each module may import only from the ones above it
-export const KERNELS = [
-  // the house kit (the crystal and the motion), as vendored, then this repository's own kernels
-  ['CRYSTAL', 'vendor/house/crystal.js'], ['HOUSE', 'vendor/house/house.js'], ['CLAIMS', 'src/claims.mjs'],
+// what the page runs, in the order the files depend on one another: the estate's organs first, then the kernels
+export const MODULES = [
+  ['gep', 'vendor/gep/gep-law.mjs'], ['floor', 'vendor/the-seed/floor.mjs'], ['weDice', 'vendor/world-engine/dice-core.mjs'], ['dice', 'vendor/konomi-colony/dice-core.mjs'],
+  ['verdictCore', 'vendor/konomi-colony/verdict-core.mjs'], ['sha', 'vendor/light/sha256.mjs'], ['codec', 'vendor/light/codec.mjs'], ['vault', 'vendor/light/vault.mjs'],
+  ['foldsig', 'vendor/foldsig/foldsig.mjs'], ['foldCoords', 'vendor/fold-coords/fold.mjs'], ['meshRungs', 'vendor/konomi-mesh/rungs-core.mjs'],
+  ['params', 'kernel/params.mjs'], ['phi', 'kernel/phi.mjs'], ['mseq', 'kernel/mseq.mjs'], ['seed', 'kernel/seed.mjs'], ['genome', 'kernel/genome.mjs'], ['ladder', 'kernel/ladder.mjs'],
+  ['body', 'kernel/body.mjs'], ['field', 'kernel/field.mjs'], ['grow', 'kernel/grow.mjs'], ['heal', 'kernel/heal.mjs'], ['cut', 'kernel/cut.mjs'], ['blueprint', 'kernel/blueprint.mjs'], ['engine', 'kernel/engine.mjs'],
+  ['chamfer', 'kernel/chamfer.mjs'], ['shape', 'kernel/shape.mjs'], ['stl', 'kernel/stl.mjs'], ['receipt', 'kernel/receipt.mjs'], ['measure', 'kernel/measure.mjs'], ['verdict', 'kernel/verdict.mjs'],
+  ['wire', 'kernel/wire.mjs'], ['device', 'kernel/device.mjs'], ['replay', 'kernel/replay.mjs'], ['kabsch', 'kernel/kabsch.mjs'], ['pdb', 'kernel/pdb.mjs'], ['chain', 'kernel/chain.mjs'], ['disc', 'kernel/disc.mjs'],
+  ['crystal', 'vendor/house/crystal.js'], ['house', 'vendor/house/house.js'],
 ];
-// what bake() writes into the page: these ids, and every data-bind
-export const BAKED = ['facet', 'receipts', 'claimStack'];
+export const APP = ['page/field-gpu.js', 'page/tank.js', 'page/app.js'];
+const FONTS = ['fraunces/files/fraunces-latin-full-italic.woff2', 'fraunces/files/fraunces-latin-full-normal.woff2', 'hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'];
 const LF = (s) => s.split('\r\n').join('\n');
-const nsOf = (spec, from) => {
-  const name = spec.split('/').pop();
-  const hit = KERNELS.find(([, f]) => f.split('/').pop() === name);
-  if (!hit) throw new Error(`${from}: cannot inline the import of ${spec}`);
-  return hit[0];
-};
-// rewrite(line, from) → the import line as a read of an earlier scope, or null when the line is not an import
-export function rewrite(line, from) {
-  let m = line.match(/^import\s+\{([^}]*)\}\s+from\s+'([^']+)';\s*$/);
-  if (m) return `const { ${m[1].split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/^(\w+)\s+as\s+(\w+)$/, '$1: $2')).join(', ')} } = ${nsOf(m[2], from)};`;
-  m = line.match(/^import\s+(\w+)\s+from\s+'([^']+)';\s*$/);
-  // a kernel imported under its own scope name needs no line: the scope above is already in reach under that name
-  if (m) return m[1] === nsOf(m[2], from) ? `// ${m[1]}: the scope above, under the same name` : `const ${m[1]} = ${nsOf(m[2], from)};`;
-  return null;
-}
-// body(src, file) → the module as page code, and the names it exports
-export function body(src, file) {
-  const names = [...LF(src).matchAll(/^export (?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]);
-  const code = LF(src).split('\n').filter((l) => !l.startsWith('export default ')).map((l) => rewrite(l, file) ?? l).join('\n').replace(/^export /gm, '').trim();
-  return { code, names };
-}
-export function build(root = '.') {
-  const read = (p) => LF(readFileSync(`${root}/${p}`, 'utf8'));
-  const kernels = KERNELS.map(([ns, file]) => {
-    const { code, names } = body(read(file), file);
-    return `// ${file}, inlined byte for byte (imports read the scopes above; export removed)\nconst ${ns} = (() => {\n${code}\nreturn { ${names.join(', ')} };\n})();`;
-  }).join('\n\n');
-  return read('page/template.html').replace('/*HOUSE_CSS*/', () => read('vendor/house/house.css').trim()).replace('/*KERNELS*/', () => kernels).replace('/*APP*/', () => read('page/app.js').trim());
+const read = (f) => LF(readFileSync(f, 'utf8'));
+
+/** scope(name, file) → that module as one scope of the bundle: its imports read from the scopes before it, its exports returned. */
+export async function scope(name, file) {
+  const names = Object.keys(await import(pathToFileURL(resolve(file)).href)).filter((n) => n !== 'default');
+  let code = read(file).replace(/^import\s+\{([^}]+)\}\s+from\s+'([^']+)';?[ \t]*$/gm, (_, list, from) => {
+    const target = posix.normalize(posix.join(posix.dirname(file), from)), found = MODULES.find(([, f]) => f === target);
+    if (!found) throw new Error(`${file} imports ${target}, which the bundle does not carry`);
+    if (MODULES.findIndex(([, f]) => f === target) >= MODULES.findIndex(([, f]) => f === file)) throw new Error(`${file} imports ${target}, which comes after it in the bundle`);
+    return `const { ${list.split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/\s+as\s+/, ': ')).join(', ')} } = KN.${found[0]};`;
+  });
+  code = code.replace(/^export\s+\{[^}]*\};?[ \t]*$/gm, '').replace(/^export\s+default\s+[^\n]*$/gm, '').replace(/^export\s+(?=const|let|function|class|async)/gm, '');
+  if (/^\s*(?:import|export)\b/m.test(code)) throw new Error(`${file}: an import or an export the bundler did not rewrite`);
+  return `// ---- ${file} ----\nKN.${name} = (() => {\n${code.trim()}\nreturn { ${names.join(', ')} };\n})();`;
 }
 
-const escText = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-let runs = 0;
-// bake(html, root) → the html with what the page script renders written into it
-export async function bake(html, root = '.') {
-  const made = new Map(), binds = new Map();
-  const initial = {};
-  for (const m of html.matchAll(/<input[^>]*\sid="([^"]+)"[^>]*>/g)) initial[m[1]] = (m[0].match(/\svalue="([^"]*)"/) || [, ''])[1];
-  for (const m of html.matchAll(/<select[^>]*\sid="([^"]+)"[^>]*>\s*<option value="([^"]*)"/g)) initial[m[1]] = m[2];
-  for (const m of html.matchAll(/<textarea[^>]*\sid="([^"]+)"[^>]*>([^<]*)<\/textarea>/g)) initial[m[1]] = m[2];
-  const stub = (key, into) => {
-    if (into.has(key)) return into.get(key);
-    const e = { id: key, _html: null, value: initial[key] ?? '', style: {}, dataset: {}, disabled: false, addEventListener() {}, click() {}, querySelector() { return stub(`${key}/child`, new Map()); } };
-    Object.defineProperty(e, 'innerHTML', { get() { return e._html ?? ''; }, set(v) { e._html = String(v); } });
-    Object.defineProperty(e, 'textContent', { get() { return e._html ?? ''; }, set(v) { e._html = escText(v); } });
-    into.set(key, e);
-    return e;
-  };
-  const doc = {
-    documentElement: { dataset: {} }, getElementById: (id) => stub(id, made), addEventListener() {}, createElement: () => stub('created', new Map()),
-    querySelectorAll: (sel) => { const m = sel.match(/^\[data-bind="([^"]+)"\]$/); return m ? [stub(m[1], binds)] : []; },
-  };
-  const g = globalThis, keep = { document: g.document, window: g.window, fetch: g.fetch, ls: Object.getOwnPropertyDescriptor(g, 'localStorage') };
-  const local = { getItem: () => null, setItem() {}, removeItem() {} };
-  g.document = doc; g.window = g;
-  try { Object.defineProperty(g, 'localStorage', { value: local, configurable: true, writable: true }); } catch { /* the script guards every use */ }
-  g.fetch = async (p) => { try { const text = readFileSync(`${root}/${p}`, 'utf8'); return { ok: true, json: async () => JSON.parse(text), text: async () => text }; } catch { return { ok: false, json: async () => null, text: async () => '' }; } };
-  try {
-    const code = html.slice(html.indexOf('<script type="module">') + 22, html.lastIndexOf('</script>'));
-    await import('data:text/javascript;base64,' + Buffer.from(`${code}\n// bake ${++runs}`).toString('base64'));
-    await g.__build.ready;
-  } finally {
-    g.document = keep.document; g.window = keep.window; g.fetch = keep.fetch;
-    try { if (keep.ls) Object.defineProperty(g, 'localStorage', keep.ls); else delete g.localStorage; } catch { /* leave it */ }
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+/** build() → { html, sw, manifest }: the page and its two small companions, as text. */
+export async function build() {
+  const R = load(), F = facts(R), S = sections(F);
+  const kernels = ['const KN = {};'];
+  for (const [name, file] of MODULES) kernels.push(await scope(name, file));
+  const app = APP.map((f) => `// ---- ${f} ----\n${read(f).trim()}`).join('\n');
+  let html = read('page/template.html');
+  const put = (mark, text) => { if (!html.includes(mark)) throw new Error(`the template has no ${mark}`); html = html.split(mark).join(text); };
+  put('/*HOUSE_CSS*/', read('vendor/house/house.css').trim()); put('/*PAGE_CSS*/', read('page/style.css').trim());
+  for (const [mark, text] of Object.entries(S.marks)) put(`<!--${mark}-->`, text);
+  put('/*DATA*/null', JSON.stringify(S.record).replace(/</g, '\\u003c'));
+  const script = kernels.join('\n') + '\n' + app;
+  for (const bad of ['</script', '<!--']) if (script.includes(bad)) throw new Error(`the script holds ${bad}, which would end it early`);
+  put('/*KERNELS*/', kernels.join('\n')); put('/*APP*/', app);
+  if (/<!--[A-Z_]+-->|\/\*[A-Z_]+\*\//.test(html.slice(0, html.indexOf('<script>')))) throw new Error('a marker of the template was left unfilled');
+  // the offline shell: the page and its faces are cached on the first visit, under the hash of the page, so a new
+  // build replaces the old; the downloads are cached when first asked for
+  const shell = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', ...FONTS.map((f) => `vendor/fonts/${f}`)];
+  const later = S.downloads.map((d) => d.href).filter((h) => !/^https?:/.test(h));
+  const sw = `// sw.js — written by scripts/make-page.mjs. The tank works with no network after the first visit: the page and its
+// faces are cached on install, the downloads when first asked for. Nothing is ever sent anywhere.
+const CACHE = 'morpholab-${sha(html).slice(0, 16)}';
+const SHELL = ${JSON.stringify(shell)};
+const LATER = ${JSON.stringify(later)};
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).then(() => Promise.allSettled(LATER.map((u) => c.add(u))))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return res; }).catch(() => caches.match('index.html'))));
+});
+`;
+  const manifest = JSON.stringify({ name: 'MorphoLab', short_name: 'MorphoLab', description: 'A living tank: drop a file in, a body grows from it, cut it, and it heals.', start_url: './', scope: './', display: 'standalone', background_color: '#02070c', theme_color: '#02070c', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] }, null, 1) + '\n';
+  return { html, sw, manifest };
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const out = await build(), files = [['index.html', out.html], ['sw.js', out.sw], ['manifest.webmanifest', out.manifest]];
+  if (process.argv.includes('--check')) {
+    const off = files.filter(([f, text]) => !existsSync(f) || read(f) !== text).map(([f]) => f);
+    console.log(off.length ? `not what this build produces: ${off.join(', ')} (run node scripts/make-page.mjs)` : `index.html, sw.js and the manifest are exactly what this build produces (${(out.html.length / 1024).toFixed(0)} KB, ${MODULES.length} modules inlined)`);
+    process.exit(off.length ? 1 : 0);
   }
-  let out = html;
-  const put = (attr, key, value) => {
-    const re = new RegExp(`(<([a-z0-9]+)\\b[^>]*\\s${attr}="${key.replace(/[.$]/g, '\\$&')}"[^>]*>)[^<]*(</\\2>)`, 'g');
-    let n = 0;
-    out = out.replace(re, (m, open, tag, close) => { n++; return open + value + close; });
-    if (n === 0) throw new Error(`bake: no plain-text element on the page for ${attr}="${key}"`);
-  };
-  for (const id of BAKED) { const e = made.get(id); if (!e || e._html === null) throw new Error(`bake: the script rendered nothing into #${id}`); put('id', id, e._html); }
-  for (const [key, e] of binds) if (e._html !== null) put('data-bind', key, e._html);
-  return out;
-}
-export async function page(root = '.') { return bake(build(root), root); }
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync('index.html', await page());
-  console.log('index.html built and baked');
+  for (const [f, text] of files) writeFileSync(f, text);
+  console.log(`index.html ${(out.html.length / 1024).toFixed(0)} KB · ${MODULES.length} modules inlined · sw.js · manifest.webmanifest`);
 }

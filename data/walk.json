@@ -1,0 +1,349 @@
+{
+ "v": "morpholab-walk/1",
+ "when": "2026-12-28T20:47:56.110Z",
+ "page": "264a8e2a60e2a4d362f1cf407cfbe7b89cf033a6db5e34d6c5c43e323c388977",
+ "url": "the built index.html, served from this folder",
+ "adapter": "software adapter",
+ "ok": true,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "the page starts",
+   "ok": true
+  },
+  {
+   "name": "a body is growing from the built-in word before anything is touched",
+   "ok": true,
+   "got": {
+    "cells": 2128,
+    "say": "A body is growing from the word morpholab. Genome 4589bd77a6"
+   }
+  },
+  {
+   "name": "the tank is the first screen: nothing above it",
+   "ok": true
+  },
+  {
+   "name": "the engine says what it is running on",
+   "ok": true,
+   "got": "graphics card: google swiftshader · 285,369 numbers checked against the kernel"
+  },
+  {
+   "name": "the graphics card was held to the kernel before it was used, or was not used",
+   "ok": true,
+   "got": {
+    "checks": 285369,
+    "same": true
+   }
+  },
+  {
+   "name": "the small tank grows whole",
+   "ok": true,
+   "got": {
+    "cells": 1170,
+    "tick": 139,
+    "G": 40
+   }
+  },
+  {
+   "name": "the readout: cells, every rung adding up to one, the product at one",
+   "ok": true,
+   "got": {
+    "cells": "1,170",
+    "rungs": "7 of 7",
+    "product": "1 ± 9e-16",
+    "pips": 7,
+    "healHidden": true
+   }
+  },
+  {
+   "name": "a typed word grows its own body",
+   "ok": true,
+   "got": {
+    "genome": "1ba16a6a649d",
+    "say": "A body is growing from the word coral. Genome 1ba1"
+   }
+  },
+  {
+   "name": "the word grows whole",
+   "ok": true
+  },
+  {
+   "name": "a dragged line cuts cells away",
+   "ok": true,
+   "got": {
+    "before": 1083,
+    "after": 743,
+    "say": "434 cells cut away, 40 per cent of the body. The cells at the wound ar"
+   }
+  },
+  {
+   "name": "the readout now measures the distance to the body before the cut",
+   "ok": true
+  },
+  {
+   "name": "it heals: the cells come back",
+   "ok": true,
+   "got": {
+    "cut": 743,
+    "healed": 1127,
+    "was": 1083
+   }
+  },
+  {
+   "name": "it heals toward the body it was: the distance falls",
+   "ok": true,
+   "got": {
+    "justCut": 0.0169,
+    "healed": 0.0049
+   }
+  },
+  {
+   "name": "no shape was handed to the engine: the body holds no copy",
+   "ok": true
+  },
+  {
+   "name": "painting cuts a hole",
+   "ok": true,
+   "got": {
+    "dabs": 9,
+    "cells": [
+     1127,
+     1076
+    ]
+   }
+  },
+  {
+   "name": "with Look chosen a drag turns the body and cuts nothing",
+   "ok": true
+  },
+  {
+   "name": "the genome downloads: a foldsig of a few hundred bytes",
+   "ok": true,
+   "got": {
+    "name": "morpholab-1ba16a6a649d.foldsig.json",
+    "bytes": 464
+   }
+  },
+  {
+   "name": "the genome is a valid foldsig that grows this body",
+   "ok": true
+  },
+  {
+   "name": "the STL downloads and encloses the body: one cube a cell",
+   "ok": true,
+   "got": {
+    "name": "morpholab-1ba16a6a649d.stl",
+    "bytes": 129684
+   }
+  },
+  {
+   "name": "the receipt downloads and checks: its id is the hash of what it says",
+   "ok": true,
+   "got": {
+    "name": "morpholab-1ba16a6a649d.receipt.json",
+    "bytes": 2514
+   }
+  },
+  {
+   "name": "the receipt carries the seed, every parameter, every cut, every number and the adapter",
+   "ok": true,
+   "got": {
+    "arm": "law",
+    "tank": {
+     "sites": 40,
+     "channels": 127,
+     "rungs": 7,
+     "lobe": 16
+    },
+    "ticks": 666,
+    "cuts": 10,
+    "adapter": "google swiftshader",
+    "body": "e0658f01eb70",
+    "numbers": 9,
+    "model": 23
+   }
+  },
+  {
+   "name": "the replay file downloads: a LIGHT vault",
+   "ok": true,
+   "got": {
+    "name": "morpholab-1ba16a6a649d.light",
+    "bytes": 859
+   }
+  },
+  {
+   "name": "a dropped replay file is made again from its genome: the same body, site for site",
+   "ok": true,
+   "got": "Made again: the same body, site for site. Its digest is e0658f01eb704682, as the receipt s"
+  },
+  {
+   "name": "a receipt someone changed is refused, in words",
+   "ok": true
+  },
+  {
+   "name": "a dropped genome grows that genome again",
+   "ok": true
+  },
+  {
+   "name": "the genome regrows the same body it grew before, byte for byte",
+   "ok": true,
+   "got": {
+    "before": "0684a9056fc8"
+   }
+  },
+  {
+   "name": "a dropped file of any kind seeds a body of its own",
+   "ok": true,
+   "got": "A body is growing from song.mp3 (5,000 bytes). Genome d10a14255179. "
+  },
+  {
+   "name": "\"Grow one for me\" grows a built-in file",
+   "ok": true
+  },
+  {
+   "name": "with no junctions it still grows whole",
+   "ok": true,
+   "got": {
+    "arm": "nojunction",
+    "cells": 978
+   }
+  },
+  {
+   "name": "with no junctions it does not heal: no cell knows it was cut",
+   "ok": true,
+   "got": {
+    "grown": 978,
+    "cut": 707,
+    "later": 707
+   }
+  },
+  {
+   "name": "with the voltage flattened it rebuilds, and into another body",
+   "ok": true,
+   "got": {
+    "grown": 1070,
+    "rebuilt": 2388,
+    "sameForm": 0.815
+   }
+  },
+  {
+   "name": "Pause stops the tank",
+   "ok": true,
+   "got": {
+    "tick": 15
+   }
+  },
+  {
+   "name": "Resume starts it again",
+   "ok": true
+  },
+  {
+   "name": "Regrow starts the same seed again from one cell",
+   "ok": true
+  },
+  {
+   "name": "a typed sequence grows as a chain",
+   "ok": true,
+   "got": {
+    "residues": 20,
+    "pairs": 1,
+    "tried": 2014,
+    "say": "A chain of 20 residues from the sequence you pasted, grown up seven rungs. It tr"
+   }
+  },
+  {
+   "name": "the page says in a plain sentence that it is not a structure predictor",
+   "ok": true
+  },
+  {
+   "name": "a real protein is grown and held to its known structure, with the error shown",
+   "ok": true,
+   "got": {
+    "blindScore": 17,
+    "ladder": 5.610599057676579,
+    "blind": 5.74610308622594,
+    "walk": 6.811196558448826
+   }
+  },
+  {
+   "name": "the chain exports as a PDB file that reads back as the same chain",
+   "ok": true,
+   "got": {
+    "name": "morpholab-4d6abf267db5.pdb",
+    "bytes": 1712
+   }
+  },
+  {
+   "name": "in chain mode the receipt is the chain's",
+   "ok": true,
+   "got": {
+    "name": "morpholab-4d6abf267db5.receipt.json",
+    "bytes": 1805
+   }
+  },
+  {
+   "name": "a dropped FASTA file becomes a chain",
+   "ok": true
+  },
+  {
+   "name": "the flat disc raises organisers one by one and reads out their angle",
+   "ok": true,
+   "got": {
+    "made": 12,
+    "cells": 1517,
+    "reading": "140.8 degrees"
+   }
+  },
+  {
+   "name": "the codex opens and explains the tank",
+   "ok": true
+  },
+  {
+   "name": "the C key takes up the cutting line",
+   "ok": true
+  },
+  {
+   "name": "the L key goes back to looking",
+   "ok": true
+  },
+  {
+   "name": "under the tank: the crystal, the receipts, the rulings, and both credits in the blueprint and in the footer",
+   "ok": true,
+   "got": {
+    "crystal": true,
+    "stats": 7,
+    "rows": 13,
+    "credits": 3,
+    "dsi": 3,
+    "footer": true
+   }
+  },
+  {
+   "name": "every link on the page that points into the page has somewhere to go",
+   "ok": true,
+   "got": []
+  },
+  {
+   "name": "on a phone the page starts and grows",
+   "ok": true,
+   "got": {
+    "rung": "phone",
+    "cells": 1466,
+    "dock": 240,
+    "wide": 390
+   }
+  },
+  {
+   "name": "on a phone nothing spills past the screen",
+   "ok": true
+  },
+  {
+   "name": "nothing was thrown and nothing failed to load",
+   "ok": true,
+   "got": []
+  }
+ ],
+ "errors": [],
+ "seconds": 353
+}

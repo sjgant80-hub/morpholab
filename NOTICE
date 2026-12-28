@@ -1,0 +1,15 @@
+MorphoLab
+Copyright (c) 2026 Simon Gant. MIT licence (see LICENSE). Built by Kar. Supplied by AI Native Solutions.
+
+Powered by the Konomi architecture, created by Thomas Frumkin.
+DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.
+
+This repository carries, byte for byte and each pinned by SHA-256 in its own SOURCE.json, files of these estate organs:
+witness, foldsig, fold-coords, the-seed, mind-law-predicts (the gated law file), world-engine, konomi-colony,
+live-weights, konomi-mesh, LIGHT (konomi-tongue) and the house standard. LIGHT was created in the Konomi frame
+(Thomas Frumkin). The typefaces under vendor/fonts are Fraunces, Hanken Grotesk and JetBrains Mono, each under the SIL
+Open Font License; their licences sit beside them.
+
+The twelve protein structures in data/pdb/fast-folders.json are C-alpha traces read from the Protein Data Bank
+(https://www.rcsb.org), whose data are free of copyright (CC0 1.0); each entry names its PDB id and the SHA-256 of the
+file it was read from.

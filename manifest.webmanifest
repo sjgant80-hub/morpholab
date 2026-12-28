@@ -1,0 +1,18 @@
+{
+ "name": "MorphoLab",
+ "short_name": "MorphoLab",
+ "description": "A living tank: drop a file in, a body grows from it, cut it, and it heals.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#02070c",
+ "theme_color": "#02070c",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

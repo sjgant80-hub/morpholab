@@ -1,19 +1,23 @@
 // cell.mjs — this build's three answers for the estate genome's birth check (seed.json, genome/).
 //
-// judge  its own claims' ruling on one recorded run { planned, records }: verified when every claim passes;
-//        unverified when any fails; refused when what is given is not a run.
-// lane   in lane when what is given is a run: a count of planned problems and a record for each.
+// judge  a receipt of a run in the tank: verified when the receipt is whole (its id is the hash of what it says, its
+//        genome is the one it is named for) AND the run, made again from the genome, ends with the body the receipt
+//        names; unverified when the receipt was changed or the body comes out another; refused when it is no receipt.
+// lane   in lane when what is given is a MorphoLab receipt.
 // health the repository cannot see its page's visitors or callers from inside it, so it says so.
-import { verdicts } from '../src/claims.mjs';
-
-export async function judge(input) {
-  const v = verdicts(input);
-  if (v.some((x) => x.pass === null)) return 'refused';
-  return v.every((x) => x.pass === true) ? 'verified' : 'unverified';
-}
+import { V, check } from '../kernel/receipt.mjs';
+import { replay } from '../kernel/replay.mjs';
 
 export async function inLane(input) {
-  return verdicts(input).every((x) => x.pass !== null);
+  return input instanceof Object && input.v === V;
+}
+
+export async function judge(input) {
+  if (!(await inLane(input))) return 'refused';
+  const c = check(JSON.stringify(input));
+  if (!c.ok) return 'unverified';
+  const r = replay(c.receipt);
+  return r.ok && r.same ? 'verified' : 'unverified';
 }
 
 export async function health() {

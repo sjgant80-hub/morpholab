@@ -34,10 +34,14 @@ export function bodyDigest(b) {
   return hex(sha256(out));
 }
 
-const idOf = (r) => { const { id, ...rest } = r; return hex(sha256(bytesOf(JSON.stringify(rest)))); };
+// a value a receipt may carry: a finite number, a string, true or false; anything else is written as null
+const plain = (v) => (typeof v === 'boolean' || typeof v === 'string' ? v : num(v));
+const json = (x) => { try { return JSON.stringify(x, null, 1) || '{}'; } catch { return '{}'; } };
+const idOf = (r) => { const { id, ...rest } = r; let s = '{}'; try { s = JSON.stringify(rest) || '{}'; } catch { s = '{}'; } return hex(sha256(bytesOf(s))); };
 
-/** receipt(o) → the receipt of a run. o: { genome (the genome file's text), arm, G, channels, adapter, ticks, cuts (a
- *  list of { tick, kind, ... }), numbers (what the readout showed), body (a body digest) }. Missing parts are written
+/** receipt(o) → the receipt of a run. o: { genome (the genome file's text), arm, G, channels, rungs, r1sq (the tank:
+ *  sites across, field channels, rungs of the ladder, squared radius of the root lobe), adapter, ticks, cuts (a list of
+ *  { tick, kind, ... }), numbers (what the readout showed), body (a body digest) }. Missing parts are written
  *  as null, never guessed. */
 export function receipt(o) {
   const q = o instanceof Object ? o : {}, g = readGenome(str(q.genome));
@@ -46,25 +50,26 @@ export function receipt(o) {
     genome: { name: g.ok ? nameOf(g.sig) : null, text: g.ok ? str(q.genome) : null },
     arm: str(q.arm) || null,
     model: { ...MODEL },
-    tank: { sites: int(q.G) ? q.G : null, channels: int(q.channels) ? q.channels : null },
+    tank: { sites: int(q.G) ? q.G : null, channels: int(q.channels) ? q.channels : null, rungs: int(q.rungs) ? q.rungs : null, lobe: int(q.r1sq) ? q.r1sq : null },
     adapter: str(q.adapter) || null,
     ticks: int(q.ticks) ? q.ticks : null,
-    cuts: (Array.isArray(q.cuts) ? q.cuts : []).filter((c) => c instanceof Object && int(c.tick) && typeof c.kind === 'string').map((c) => ({ ...c })),
-    numbers: q.numbers instanceof Object ? Object.fromEntries(Object.entries(q.numbers).map(([k, v]) => [k, typeof v === 'boolean' || typeof v === 'string' ? v : num(v)])) : {},
+    cuts: (Array.isArray(q.cuts) ? q.cuts : []).filter((c) => c instanceof Object && int(c.tick) && typeof c.kind === 'string').map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, plain(v)]))),
+    numbers: q.numbers instanceof Object ? Object.fromEntries(Object.entries(q.numbers).map(([k, v]) => [k, plain(v)])) : {},
     body: /^[0-9a-f]{64}$/.test(str(q.body)) ? q.body : null,
   };
   return { ...r, id: idOf(r) };
 }
 
 /** text(r) → the receipt file. */
-export function text(r) { return JSON.stringify(r instanceof Object ? r : {}, null, 1) + '\n'; }
+export function text(r) { return json(r instanceof Object ? r : {}) + '\n'; }
 
 /** check(file) → { ok, why, receipt }: the file parses, is a receipt of this version, its id is the hash of the rest
  *  of it, and the genome it carries is a foldsig whose name is the one written beside it. */
 export function check(file) {
   let r = null;
   try { r = JSON.parse(str(file)); } catch { r = null; }
-  if (!(r instanceof Object) || Array.isArray(r)) return { ok: false, why: 'this is not a receipt: it does not parse', receipt: null };
+  if (!(r instanceof Object)) return { ok: false, why: 'this is not a receipt: it does not parse', receipt: null };
+  if (Array.isArray(r)) return { ok: false, why: 'this is not a receipt: it does not parse', receipt: null };
   if (r.v !== V) return { ok: false, why: 'this is not a receipt of this version', receipt: null };
   if (idOf(r) !== r.id) return { ok: false, why: 'the receipt has been changed since it was written: its id is not the hash of what it says', receipt: null };
   if (r.genome instanceof Object && r.genome.text !== null) {

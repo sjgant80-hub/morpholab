@@ -10,7 +10,7 @@ export const TAPS = Object.freeze({ 6: [6, 1], 7: [7, 1], 8: [8, 4, 3, 2] });
 const int = (x) => Number.isInteger(x);
 
 /** channelsOf(stages) → 2^stages − 1 for a register this file carries (6, 7 or 8), else 0. */
-export function channelsOf(stages) { return Object.prototype.hasOwnProperty.call(TAPS, stages) ? (1 << stages) - 1 : 0; }
+export function channelsOf(stages) { return int(stages) && Object.prototype.hasOwnProperty.call(TAPS, stages) ? (1 << stages) - 1 : 0; }
 /** stagesOf(channels) → the register length whose period is that many channels (63 → 6, 127 → 7, 255 → 8), else 0. */
 export function stagesOf(channels) { return [6, 7, 8].find((s) => channelsOf(s) === channels) || 0; }
 
@@ -34,7 +34,11 @@ export function sequence(stages) {
 /** lit(base, shift, c) → 1 when channel c is one of the chips the organiser with that shift speaks on, else 0. */
 export function lit(base, shift, c) {
   const n = base instanceof Uint8Array ? base.length : 0;
-  if (n === 0 || !int(shift) || !int(c) || c < 0 || c >= n) return 0;
+  if (n === 0) return 0;
+  if (!int(shift)) return 0;
+  if (!int(c)) return 0;
+  if (c < 0) return 0;
+  if (c >= n) return 0;
   return base[(c + (((shift % n) + n) % n)) % n];
 }
 
@@ -43,7 +47,11 @@ export function lit(base, shift, c) {
  *  down). Reads past the end, or a field that is not an array of numbers, count as silence. */
 export function hear(values, at, base, shift) {
   const n = base instanceof Uint8Array ? base.length : 0, stages = stagesOf(n);
-  if (stages === 0 || !values || !int(at) || at < 0 || !int(shift)) return 0;
+  if (stages === 0) return 0;
+  if (!values) return 0;
+  if (!int(at)) return 0;
+  if (at < 0) return 0;
+  if (!int(shift)) return 0;
   if (!(at + n <= values.length)) return 0;
   const s = ((shift % n) + n) % n;
   let sum = 0;

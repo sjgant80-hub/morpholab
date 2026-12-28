@@ -19,17 +19,20 @@ const STREAM = 0x1add;
 const int = (x) => Number.isInteger(x);
 const div = (a, b) => (a - (a % b)) / b;                    // whole division of whole numbers, no rounding anywhere
 
-/** counts(kind, rungs, key) → how many organisers each rung holds. rungs is 1 to MAX_RUNGS; an unknown kind is golden. */
+// how many rungs: a whole number from 1 to MAX_RUNGS, or 1
+function rungsOf(rungs) {
+  if (!int(rungs)) return 1;
+  if (rungs > MAX_RUNGS) return 1;
+  return Math.max(1, rungs);
+}
+/** counts(kind, rungs, key) → how many organisers each rung holds. rungs is 1 to MAX_RUNGS; an unknown kind is golden.
+ *  Every ladder starts at one organiser and ends at the golden ladder's last count; the rungs between are the golden
+ *  ladder's, or evenly spaced, or at seeded random places put in order. */
 export function counts(kind, rungs, key) {
-  const R = int(rungs) && rungs >= 1 && rungs <= MAX_RUNGS ? rungs : 1, last = fib(R + 1);
-  const out = [];
-  for (let n = 0; n !== R; n++) out.push(fib(n + 2));
-  if (R < 3 || (kind !== 'uniform' && kind !== 'random')) return out;
-  if (kind === 'uniform') { for (let n = 1; n !== R - 1; n++) out[n] = div(2 * (R - 1) + 2 * n * (last - 1) + (R - 1), 2 * (R - 1)); return out; }
-  const mid = [];
-  for (let n = 1; n !== R - 1; n++) mid.push(1 + Math.min(last - 1, Math.floor(uni(key, n, R, STREAM) * last)));
-  mid.sort((a, b) => a - b);
-  for (let n = 1; n !== R - 1; n++) out[n] = mid[n - 1];
+  const R = rungsOf(rungs), last = fib(R + 1), out = Array.from({ length: R }, (_, n) => fib(n + 2));
+  const between = out.slice(1, -1);                              // the rungs that are neither the first nor the last
+  if (kind === 'uniform') out.splice(1, between.length, ...between.map((_, k) => div(2 * (R - 1) + 2 * (k + 1) * (last - 1) + (R - 1), 2 * (R - 1))));
+  if (kind === 'random') out.splice(1, between.length, ...between.map((_, k) => 1 + Math.floor(uni(key, k + 1, R, STREAM) * last)).sort((a, b) => a - b));
   return out;
 }
 
@@ -40,7 +43,7 @@ export function counts(kind, rungs, key) {
  *  multiplications from the parent's. */
 export function build(kind, rungs, key) {
   const k = KINDS.includes(kind) ? kind : 'golden', c = counts(k, rungs, key), R = c.length;
-  const nodes = [{ ord: 0, rung: 0, parent: -1, slot: 0, young: false, kids: 0, level: 0, share: k === 'golden' ? share(0) : part(1), density: 1, survival: 1 }];
+  const nodes = [{ ord: 0, rung: 0, parent: -1, slot: 0, young: false, kids: 0, level: 0, share: part(1), density: 1, survival: 1 }];
   let from = 0;
   for (let n = 0; n + 1 < R; n++) {
     const to = nodes.length;
@@ -65,6 +68,18 @@ export function build(kind, rungs, key) {
   return { kind: k, rungs: R, counts: c, nodes };
 }
 
+// a size this file works in exactly: a whole number from 1 to 4,096
+function size(x) {
+  if (!int(x)) return false;
+  if (x < 1) return false;
+  return x <= 4096;
+}
+// a signal strength: a whole number from 1 to 2^30
+function strength(x) {
+  if (!int(x)) return false;
+  if (x < 1) return false;
+  return x <= 2 ** 30;
+}
 // m^3 · q^2 <= r^3 · p^2, in exact whole numbers
 const fitsRatio = (m, p, q, r) => BigInt(m) ** 3n * BigInt(q) ** 2n <= BigInt(r) ** 3n * BigInt(p) ** 2n;
 // m^3 · phi^(2e) <= r^3, exactly: with phi^(2e) = a + b·phi and phi = (1 + root 5) / 2 it reads
@@ -79,20 +94,28 @@ const largest = (fits, cap) => { let m = 0; while (m < cap && fits(m + 1)) m++; 
 /** radius2Ratio(p, q, r1sq) → the squared radius of a lobe holding p/q of the volume of the root lobe (whose squared
  *  radius is r1sq): the largest whole m with m^3 q^2 <= r1sq^3 p^2. Nothing sensible in gives 0. */
 export function radius2Ratio(p, q, r1sq) {
-  if (!int(p) || !int(q) || !int(r1sq) || p < 1 || q < 1 || r1sq < 1 || r1sq > 4096 || p > 4096 || q > 4096) return 0;
+  if (!size(p)) return 0;
+  if (!size(q)) return 0;
+  if (!size(r1sq)) return 0;
   return largest((m) => fitsRatio(m, p, q, r1sq), 4 * r1sq);
 }
 /** radius2Golden(e, r1sq) → the squared radius of a lobe holding kappa^e of the root lobe's volume: the largest whole m
  *  with m^3 phi^(2e) <= r1sq^3, settled exactly. */
 export function radius2Golden(e, r1sq) {
-  if (!int(e) || !int(r1sq) || e < 0 || e > 15 || r1sq < 1 || r1sq > 4096) return 0;
+  if (!int(e)) return 0;
+  if (e < 0) return 0;
+  if (e > 15) return 0;
+  if (!size(r1sq)) return 0;
   return largest((m) => fitsGolden(m, e, r1sq), r1sq);
 }
 
 /** loudnessGolden(e, amp) → the whole-number signal strength of an organiser holding kappa^e of the body: the largest
  *  whole m with m · phi^e <= amp, settled exactly (m · b · root5 <= 2 amp − m (2a + b), squared). */
 export function loudnessGolden(e, amp) {
-  if (!int(e) || !int(amp) || e < 0 || e > 30 || amp < 1 || amp > 2 ** 30) return 0;
+  if (!int(e)) return 0;
+  if (e < 0) return 0;
+  if (e > 30) return 0;
+  if (!strength(amp)) return 0;
   const [a, b] = zpow(PHI_Z, e).map(BigInt), A = BigInt(amp);
   const fits = (m) => { const right = 2n * A - m * (2n * a + b), left = m * b; return right >= 0n && 5n * left * left <= right * right; };
   let lo = 0n, hi = A;
@@ -100,7 +123,12 @@ export function loudnessGolden(e, amp) {
   return Number(lo);
 }
 /** loudnessRatio(c, amp) → the signal strength of one of c equal organisers: amp over c, rounded down. */
-export function loudnessRatio(c, amp) { return int(c) && int(amp) && c >= 1 && amp >= 1 && amp <= 2 ** 30 ? div(amp, c) : 0; }
+export function loudnessRatio(c, amp) {
+  if (!int(c)) return 0;
+  if (c < 1) return 0;
+  if (!strength(amp)) return 0;
+  return div(amp, c);
+}
 
 /** sized(tree, r1sq, blind) → the tree with r2 (the squared lobe radius, a whole number) on every node. With blind, the
  *  ladder's shares are ignored: every lobe gets the same volume, the whole budget (one root volume a rung) split evenly. */

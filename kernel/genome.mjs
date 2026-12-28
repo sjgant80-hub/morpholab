@@ -25,12 +25,14 @@ const int = (x) => Number.isInteger(x);
 const mod = (a, n) => ((a % n) + n) % n;
 
 /** closing(forge) → the least resolver depth that closes a recipe whose generative depth is `forge`: the least whole m
- *  with m >= phi · forge, settled in whole numbers ((2m − forge)^2 >= 5 forge^2). */
+ *  with m >= phi · forge. */
 export function closing(forge) {
-  const g = int(forge) && forge > 0 && forge < 1e6 ? forge : 0;
-  let m = g;
-  while ((2 * m - g) * (2 * m - g) < 5 * g * g) m++;
-  return m;
+  if (!int(forge)) return 0;
+  if (forge < 1) return 0;
+  if (forge >= 1e6) return 0;
+  // phi · g = (g + g · root 5) / 2 is never a whole number, so the least whole m at or above it is its whole part and one.
+  // The whole part of g · root 5 is exact here: 5 g^2 is far inside what a double holds, and is never a square.
+  return Math.floor((forge + Math.floor(Math.sqrt(5 * forge * forge))) / 2) + 1;
 }
 
 /** genomeOf(bytes) → the foldsig a file's bytes spell: ten generative folds from the first 30 bytes of the file's

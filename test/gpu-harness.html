@@ -1,0 +1,192 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>morpholab · the graphics card against the kernel</title>
+<body style="background:#02070c;color:#aebecb;font:14px monospace">
+<pre id="out">loading</pre>
+<script src="../page/field-gpu.js"></script>
+<script type="module">
+// gpu-harness.html — THE GRAPHICS CARD AGAINST THE GATED KERNEL. Every scene is run twice from the identical body: once
+// wholly by the kernel (engine.step), once with the field's substeps taken by the graphics card (engine.stepBody, then
+// wire.wiring → FieldGPU.tick → wire.absorb). After every tick every number of every living cell is compared: each of
+// its channels, its voltage, its inhibitor reading, its loudness reading. Whole numbers: they must be EQUAL.
+// Driven by scripts/gpu-parity.mjs and scripts/wgsl-gate.mjs.
+import { MODEL } from '../kernel/params.mjs';
+import { start, step, stepBody, tock, wound } from '../kernel/engine.mjs';
+import { living, siteOf, birth, crown, fieldAt, restOf, newBody } from '../kernel/body.mjs';
+import { wiring, absorb } from '../kernel/wire.mjs';
+import { fieldTick } from '../kernel/field.mjs';
+import { whole } from '../kernel/grow.mjs';
+import { cutBall } from '../kernel/cut.mjs';
+import { genomeOf, nameOf } from '../kernel/genome.mjs';
+import { bytesOf, sample } from '../kernel/seed.mjs';
+import { build, sized } from '../kernel/ladder.mjs';
+import { bodyDigest } from '../kernel/receipt.mjs';
+import { uni } from '../vendor/konomi-colony/dice-core.mjs';
+
+const out = document.getElementById('out'), say = (s) => { out.textContent = s; };
+const small = (o) => start({ arm: o.arm || 'law', ...(o.word ? { genome: genomeOf(bytesOf(o.word)) } : { key: o.key === undefined ? 11 : o.key }), G: o.G || 20, rungs: o.rungs || 4, r1sq: o.r1sq || 9, stages: o.stages });
+const grown = (o) => { const b = small(o); let t = 0; while (t < 400 && !whole(b)) { step(b); t++; } return b; };
+// a lump of cells with a rough field on it: big numbers, small ones, negative ones, some cells at the wall, two organisers
+function lump(stages) {
+  const b = newBody({ G: 8, stages, tree: sized(build('golden', 3, 0), 9, false), key: 5, r2ByLevel: [9, 6, 4, 3], loudByLevel: [1 << 20, 600000, 40, 7] }), sites = [];
+  for (let z = 0; z !== 4; z++) for (let y = 2; y !== 6; y++) for (let x = 4; x !== 8; x++) if (uni(9, x, y, z) < 0.8) sites.push(siteOf(b, x, y, z));
+  for (const [n, i] of sites.entries()) birth(b, i, { lobe: n % 6, ox: 0, oy: 0, oz: 0, flag: 0, rest: n % 4, V: 1000 + 37 * n - 9000 * (n % 3) });
+  for (const i of sites) for (let c = 0; c !== b.C; c++) b.S[fieldAt(b, i) + c] = Math.floor(uni(3, i, c, 7) * 3000000) - 400000;
+  crown(b, sites[0], 1, 1, 6); crown(b, sites[5], 4, 3, 3);
+  for (const o of b.org) o.done = true;
+  return b;
+}
+// a big lump: more places than 1,024, so that a card asked for one workgroup a place would be asked for more than it allows
+function bigLump() {
+  const b = newBody({ G: 12, stages: 7, tree: sized(build('golden', 3, 0), 9, false), key: 6, r2ByLevel: [9, 6, 4, 3], loudByLevel: [1 << 20, 600000, 40, 7] }), sites = [];
+  for (let i = 0; i !== b.N; i++) if (uni(11, i, 0, 1) < 0.72) sites.push(i);
+  for (const [n, i] of sites.entries()) birth(b, i, { lobe: n % 6, ox: 0, oy: 0, oz: 0, flag: 0, rest: n % 4, V: 2000 - 31 * (n % 97) });
+  for (const i of sites) for (let c = 0; c < b.C; c += 5) b.S[fieldAt(b, i) + c] = Math.floor(uni(13, i, c, 7) * 900000) - 100000;
+  crown(b, sites[0], 1, 1, 6); crown(b, sites[9], 2, 2, 4);
+  for (const o of b.org) o.done = true;
+  return b;
+}
+// every scene: a name, a way to make the body (called twice), how many ticks to run, and what to do to it on the way
+export const SCENES = [
+  { name: 'a body growing from one cell', make: () => small({}), ticks: 60 },
+  { name: 'a grown body, cut by a third, healing', make: () => { const b = grown({}); wound(b, 30); return b; }, ticks: 70 },
+  { name: 'even rungs, cut and healing', make: () => { const b = grown({ arm: 'uniform' }); wound(b, 30); return b; }, ticks: 50 },
+  { name: 'random rungs growing', make: () => small({ arm: 'random', key: 4 }), ticks: 50 },
+  { name: 'the voltage flattened at the cut', make: () => { const b = grown({}); b.arm = 'flat'; wound(b, 30); return b; }, ticks: 50 },
+  { name: 'the stored blueprint regrowing', make: () => { const b = grown({ arm: 'blueprint' }); wound(b, 30); return b; }, ticks: 25 },
+  { name: 'no junctions, growing', make: () => small({ arm: 'nojunction' }), ticks: 40 },
+  { name: 'no junctions, cut', make: () => { const b = grown({ arm: 'nojunction' }); wound(b, 30); return b; }, ticks: 10 },
+  { name: 'no survival, cut and healing', make: () => { const b = grown({ arm: 'blind' }); wound(b, 30); return b; }, ticks: 40 },
+  { name: '63 channels, growing', make: () => small({ stages: 6 }), ticks: 45 },
+  { name: '255 channels, growing', make: () => small({ stages: 8 }), ticks: 45 },
+  { name: 'a genome with drawn-out lobes and pulls', make: () => small({ word: 'morpholab' }), ticks: 60 },
+  { name: 'a hole painted through the middle, organiser and all', make: () => { const b = grown({}); cutBall(b, 10, 10, 10, 5); return b; }, ticks: 60 },
+  { name: 'a rough field: big, small and negative numbers, 127 channels', make: () => lump(7), ticks: 8, bare: true },
+  { name: 'a rough field, 63 channels', make: () => lump(6), ticks: 8, bare: true },
+  { name: 'a rough field, 255 channels', make: () => lump(8), ticks: 8, bare: true },
+  { name: 'a bigger body growing', make: () => small({ G: 28, rungs: 5, r1sq: 16, key: 3 }), ticks: 80 },
+  { name: 'a rough field of more than a thousand cells', make: bigLump, ticks: 3, bare: true },
+];
+window.__SCENES = SCENES;
+
+let device = null, adapterName = 'none';
+async function gpu() {
+  if (device) return device;
+  const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
+  if (!adapter) throw new Error('this browser gave no WebGPU adapter');
+  const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : {});
+  adapterName = [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') || 'unnamed adapter';
+  device = await adapter.requestDevice();
+  return device;
+}
+
+/** runScene(scene, o) → { checks, worst, fails, digest }: that scene on the kernel and on the card, compared. o.model
+ *  swaps a model number on the card's side only; o.wgsl swaps the shader. */
+async function runScene(scene, o) {
+  const dev = await gpu(), a = scene.make(), b = scene.make();
+  // a bare scene does not grow: its card is made exactly as big as its body, so a buffer one place short is noticed
+  const card = await ((o && o.impl) || FieldGPU).make(dev, { C: b.C, stages: b.stages, cap: scene.bare ? b.used : 4096, model: (o && o.model) || MODEL, sign: b.sign, wgsl: o && o.wgsl });
+  let checks = 0, worst = 0; const fails = [];
+  const bad = (what, i, x, y) => { const g = Math.abs(x - y); if (g > worst) worst = g; if (fails.length < 6) fails.push(`${scene.name}: ${what} at site ${i}: kernel ${x}, card ${y}`); };
+  try {
+    for (let t = 0; t !== scene.ticks; t++) {
+      if (scene.bare) { fieldTick(a, living(a)); tock(a); } else { step(a); stepBody(b); }   // a bare scene is the field alone: nothing grows in it
+      card.load(b.S, b.used);
+      const got = await card.tick(wiring(b), MODEL.SUB);
+      if (got === null) { fails.push(`${scene.name}: the card gave nothing back at tick ${t}`); break; }
+      if (!absorb(b, got)) { fails.push(`${scene.name}: what came back was not the body's size at tick ${t}`); break; }
+      tock(b);
+      if (a.cells !== b.cells) { fails.push(`${scene.name}: ${a.cells} cells on the kernel, ${b.cells} with the card, at tick ${t}`); break; }
+      const C = a.C;
+      for (const i of living(a)) {
+        const fa = a.slot[i] * C, fb = b.slot[i] * C;
+        for (let c = 0; c !== C; c++) { checks++; if (a.S[fa + c] !== b.S[fb + c]) bad('channel ' + c, i, a.S[fa + c], b.S[fb + c]); }
+        checks += 3;
+        if (a.V[i] !== b.V[i]) bad('voltage', i, a.V[i], b.V[i]);
+        if (a.E[i] !== b.E[i]) bad('inhibitor', i, a.E[i], b.E[i]);
+        if (a.amp[i] !== b.amp[i]) bad('loudness', i, a.amp[i], b.amp[i]);
+      }
+      if (fails.length) break;
+    }
+    const da = bodyDigest(a), db = bodyDigest(b);
+    if (!fails.length && da !== db) fails.push(`${scene.name}: the two bodies differ at the end`);
+    return { checks, worst, fails, digest: db, cells: b.cells };
+  } finally { card.destroy(); }
+}
+
+/** __parity(only) → every scene (or the ones named by index): { ok, checks, worst, fails, adapter, scenes }. */
+window.__parity = async (only) => {
+  let checks = 0, worst = 0; const fails = [], each = [];
+  for (const [n, scene] of SCENES.entries()) {
+    if (Array.isArray(only) && !only.includes(n)) continue;
+    say(`scene ${n + 1} of ${SCENES.length}: ${scene.name}`);
+    const r = await runScene(scene, null);
+    checks += r.checks; if (r.worst > worst) worst = r.worst; fails.push(...r.fails); each.push({ name: scene.name, checks: r.checks, cells: r.cells, digest: r.digest.slice(0, 16), ok: r.fails.length === 0 });
+  }
+  if (!Array.isArray(only) && !fails.length) fails.push(...await refusals(FieldGPU));
+  say(fails.length ? 'FAIL\n' + fails.join('\n') : `PASS ${checks} values equal`);
+  return { ok: fails.length === 0, checks, worst, fails, adapter: adapterName, scenes: each };
+};
+/** __wrong(key, value) → the same comparison with one model number changed on the card's side only: it must FAIL. */
+window.__wrong = async (key, value) => {
+  const fails = []; let checks = 0;
+  for (const n of [1, 13]) { const r = await runScene(SCENES[n], { model: { ...MODEL, [key]: value } }); checks += r.checks; fails.push(...r.fails); }
+  return { ok: fails.length === 0, checks, fails };
+};
+/** __mutant(wgsl, scenes) → the comparison with the shader swapped for a mutant, over the named scenes: { ok, fails,
+ *  error } (error when the mutant does not even compile, which also counts as noticed). */
+window.__mutant = async (wgsl, scenes) => {
+  const fails = []; let checks = 0;
+  try { for (const n of scenes) { const r = await runScene(SCENES[n], { wgsl }); checks += r.checks; fails.push(...r.fails); if (fails.length) break; } }
+  catch (e) { return { ok: false, checks, fails, error: String(e && e.message || e).slice(0, 200) }; }
+  return { ok: fails.length === 0, checks, fails, error: null };
+};
+// the scenes a mutant of the whole file is first put through: the three rough fields (a few ticks each, every kind of
+// number), then a body that is cut and heals, the stored blueprint, and a body with no junctions
+const QUICK = [13, 14, 15, 17, 1, 5, 7];
+/** refusals(impl) → what a card must refuse: a body bigger than itself, and a tick asked for while the one before is
+ *  still out. The tick that was out must come back right all the same. Returns the list of what went wrong. */
+async function refusals(impl) {
+  const dev = await gpu(), fails = [], a = lump(7), b = lump(7);
+  const small = await impl.make(dev, { C: b.C, stages: b.stages, cap: b.used - 1, model: MODEL, sign: b.sign });
+  small.load(b.S, b.used); if ((await small.tick(wiring(b), MODEL.SUB)) !== null) fails.push('a body one place bigger than the card was not refused'); small.destroy();
+  const card = await impl.make(dev, { C: b.C, stages: b.stages, cap: b.used, model: MODEL, sign: b.sign });
+  fieldTick(a, living(a)); card.load(b.S, b.used);
+  const first = card.tick(wiring(b), MODEL.SUB), second = await card.tick(wiring(b), MODEL.SUB), got = await first;
+  if (second !== null) fails.push('a tick asked for while the card was busy was not refused');
+  if (got === null || !absorb(b, got)) fails.push('the tick that was out when another was asked for did not come back');
+  else for (const i of living(a)) { const fa = a.slot[i] * a.C, fb = b.slot[i] * b.C; for (let c = 0; c !== a.C; c++) if (a.S[fa + c] !== b.S[fb + c]) { fails.push('the tick that was out came back with another number'); break; } if (fails.length) break; }
+  card.destroy();
+  return fails;
+}
+/** __battery(source, o) → page/field-gpu.js as the text `source`, run in place of the file itself, through the quick
+ *  scenes (o.first) or all of them: { ok, checks, worst, fails, digest, adapter }. A file that does not even run fails. */
+window.__battery = async (source, o) => {
+  let impl = null;
+  try { impl = new Function(source + '\nreturn FieldGPU;')(); } catch (e) { return { ok: false, checks: 0, worst: -1, fails: ['the file does not run: ' + String(e && e.message || e).slice(0, 160)], digest: '', adapter: adapterName }; }
+  const fails = []; let checks = 0, worst = 0, digest = '';
+  try {
+    for (const n of (o && o.first ? QUICK : SCENES.map((_, k) => k))) { const r = await runScene(SCENES[n], { impl }); checks += r.checks; if (r.worst > worst) worst = r.worst; digest += r.digest.slice(0, 8); fails.push(...r.fails); if (fails.length) break; }
+    if (!fails.length) fails.push(...await refusals(impl));
+  } catch (e) { fails.push(String(e && e.message || e).slice(0, 200)); }
+  return { ok: fails.length === 0, checks, worst, fails, digest, adapter: adapterName };
+};
+/** __sealedRun(seed, o) → the rung law's sealed run of one file, with the field's substeps on this adapter: grown to
+ *  maturity, cut, healed, exactly as src/assays.mjs does it on the kernel. { genome, cells, growTicks, before, healed }. */
+window.__sealedRun = async (seed, o) => {
+  const dev = await gpu(), sig = genomeOf(sample(seed).bytes), b = start({ arm: 'law', genome: sig, G: o.G });
+  const card = await FieldGPU.make(dev, { C: b.C, stages: b.stages, cap: 16384, model: MODEL, sign: b.sign });
+  const tick = async () => { stepBody(b); card.load(b.S, b.used); const got = await card.tick(wiring(b), MODEL.SUB); if (got === null || !absorb(b, got)) throw new Error('the card gave nothing back at tick ' + b.tick); tock(b); };
+  try {
+    let growTicks = 0; while (growTicks < o.growMax && !whole(b)) { await tick(); growTicks++; if (growTicks % 25 === 0) say(`seed ${seed}: growing, tick ${growTicks}, ${b.cells} cells`); }
+    const before = bodyDigest(b), cells = b.cells, wasWhole = whole(b);
+    wound(b, o.cutPct);
+    for (let k = 0; k !== o.healMax; k++) { await tick(); if (k % 25 === 0) say(`seed ${seed}: healing, tick ${k}, ${b.cells} cells`); }
+    return { seed, genome: nameOf(sig), cells, growTicks, whole: wasWhole, before, healed: bodyDigest(b), healCells: b.cells, adapter: adapterName };
+  } finally { card.destroy(); }
+};
+window.__shader = FieldGPU.WGSL;
+window.__adapter = async () => { await gpu(); return adapterName; };
+window.__ready = true;
+say('ready');
+</script>

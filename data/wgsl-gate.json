@@ -1,0 +1,1256 @@
+{
+ "v": "morpholab-wgsl-gate/1",
+ "file": "page/field-gpu.js",
+ "sha256": "95f293d14c776204fe2b8fe0f53efc98c9c598abecd06fcd88709ee8c09f68b9",
+ "total": 154,
+ "results": [
+  {
+   "line": 23,
+   "col": 69,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 32 at site 22: kernel 2384749, card 726366"
+  },
+  {
+   "line": 32,
+   "col": 42,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2609328"
+  },
+  {
+   "line": 32,
+   "col": 68,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2642269"
+  },
+  {
+   "line": 32,
+   "col": 94,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2580465"
+  },
+  {
+   "line": 32,
+   "col": 120,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2446990"
+  },
+  {
+   "line": 32,
+   "col": 146,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2542755"
+  },
+  {
+   "line": 42,
+   "col": 29,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 43,
+   "col": 25,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 930228"
+  },
+  {
+   "line": 45,
+   "col": 19,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 4905400"
+  },
+  {
+   "line": 46,
+   "col": 21,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 3273569"
+  },
+  {
+   "line": 46,
+   "col": 26,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2089725"
+  },
+  {
+   "line": 46,
+   "col": 35,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 3110276"
+  },
+  {
+   "line": 46,
+   "col": 40,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1459963"
+  },
+  {
+   "line": 46,
+   "col": 49,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 2939875"
+  },
+  {
+   "line": 46,
+   "col": 54,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2104931"
+  },
+  {
+   "line": 46,
+   "col": 63,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 2989994"
+  },
+  {
+   "line": 46,
+   "col": 68,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2063006"
+  },
+  {
+   "line": 46,
+   "col": 77,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 3164544"
+  },
+  {
+   "line": 46,
+   "col": 82,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2196329"
+  },
+  {
+   "line": 46,
+   "col": 91,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 3092028"
+  },
+  {
+   "line": 47,
+   "col": 17,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2123050"
+  },
+  {
+   "line": 49,
+   "col": 12,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 4157829"
+  },
+  {
+   "line": 52,
+   "col": 14,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 16160"
+  },
+  {
+   "line": 52,
+   "col": 44,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 699"
+  },
+  {
+   "line": 52,
+   "col": 60,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 466"
+  },
+  {
+   "line": 63,
+   "col": 29,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 8359"
+  },
+  {
+   "line": 67,
+   "col": 19,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 34575"
+  },
+  {
+   "line": 79,
+   "col": 79,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 730121"
+  },
+  {
+   "line": 79,
+   "col": 103,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 32 at site 22: kernel 2384749, card 726366"
+  },
+  {
+   "line": 92,
+   "col": 33,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 133,
+   "col": 161,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 0"
+  },
+  {
+   "line": 133,
+   "col": 219,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 0"
+  },
+  {
+   "line": 135,
+   "col": 57,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 136,
+   "col": 67,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 90,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 124,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 1195311"
+  },
+  {
+   "line": 138,
+   "col": 141,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 181,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 1421008"
+  },
+  {
+   "line": 138,
+   "col": 202,
+   "mutation": "+ → -",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 47,
+   "col": 25,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 7540154"
+  },
+  {
+   "line": 47,
+   "col": 45,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2358508"
+  },
+  {
+   "line": 52,
+   "col": 23,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 18716"
+  },
+  {
+   "line": 52,
+   "col": 66,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 124882"
+  },
+  {
+   "line": 107,
+   "col": 318,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "Failed to execute 'createBindGroup' on 'GPUDevice': Failed to read the 'entries' property from 'GPUBindGroupDescriptor': Failed to read the 'resource'"
+  },
+  {
+   "line": 107,
+   "col": 396,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "Failed to execute 'createBindGroup' on 'GPUDevice': Failed to read the 'entries' property from 'GPUBindGroupDescriptor': Failed to read the 'resource'"
+  },
+  {
+   "line": 127,
+   "col": 120,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 421057"
+  },
+  {
+   "line": 130,
+   "col": 205,
+   "mutation": "- → +",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 23,
+   "col": 57,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 31,
+   "col": 13,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 85552"
+  },
+  {
+   "line": 32,
+   "col": 16,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2362400"
+  },
+  {
+   "line": 32,
+   "col": 37,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2278944"
+  },
+  {
+   "line": 32,
+   "col": 63,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2203995"
+  },
+  {
+   "line": 32,
+   "col": 89,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2240026"
+  },
+  {
+   "line": 32,
+   "col": 115,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2207117"
+  },
+  {
+   "line": 32,
+   "col": 141,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2210397"
+  },
+  {
+   "line": 41,
+   "col": 14,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1867120"
+  },
+  {
+   "line": 41,
+   "col": 33,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2150977"
+  },
+  {
+   "line": 41,
+   "col": 52,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1773217"
+  },
+  {
+   "line": 41,
+   "col": 71,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2158847"
+  },
+  {
+   "line": 41,
+   "col": 90,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2130185"
+  },
+  {
+   "line": 41,
+   "col": 109,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2204589"
+  },
+  {
+   "line": 42,
+   "col": 24,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 43,
+   "col": 20,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 582209"
+  },
+  {
+   "line": 47,
+   "col": 29,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 4140024"
+  },
+  {
+   "line": 52,
+   "col": 27,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 16584"
+  },
+  {
+   "line": 52,
+   "col": 55,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 492"
+  },
+  {
+   "line": 62,
+   "col": 13,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 0"
+  },
+  {
+   "line": 63,
+   "col": 24,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 8359"
+  },
+  {
+   "line": 78,
+   "col": 32,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 12 at site 29: kernel 1167552, card 1167551"
+  },
+  {
+   "line": 79,
+   "col": 75,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 79,
+   "col": 95,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 5 at site 22: kernel 2616789, card 958405"
+  },
+  {
+   "line": 89,
+   "col": 66,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2424666"
+  },
+  {
+   "line": 89,
+   "col": 115,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 90,
+   "col": 39,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 0"
+  },
+  {
+   "line": 90,
+   "col": 43,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 0"
+  },
+  {
+   "line": 90,
+   "col": 116,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 0"
+  },
+  {
+   "line": 91,
+   "col": 25,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 0"
+  },
+  {
+   "line": 91,
+   "col": 70,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 0"
+  },
+  {
+   "line": 92,
+   "col": 25,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 92,
+   "col": 29,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 92,
+   "col": 39,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 116,
+   "col": 92,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1658384"
+  },
+  {
+   "line": 132,
+   "col": 30,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 132,
+   "col": 34,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 132,
+   "col": 50,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 133,
+   "col": 223,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 1684229"
+  },
+  {
+   "line": 135,
+   "col": 61,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 136,
+   "col": 71,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 49,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 76,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 0"
+  },
+  {
+   "line": 138,
+   "col": 86,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 120,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 0"
+  },
+  {
+   "line": 138,
+   "col": 137,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 145,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 177,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 0"
+  },
+  {
+   "line": 138,
+   "col": 185,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 14794"
+  },
+  {
+   "line": 138,
+   "col": 198,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 138,
+   "col": 206,
+   "mutation": "* → /",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: what came back was not the body's size at tick 0"
+  },
+  {
+   "line": 129,
+   "col": 77,
+   "mutation": "/ → *",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field of more than a thousand cells: channel 0 at site 1: kernel 1635717, card 0"
+  },
+  {
+   "line": 35,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 3482097"
+  },
+  {
+   "line": 35,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 13682"
+  },
+  {
+   "line": 36,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2504542"
+  },
+  {
+   "line": 36,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 14724"
+  },
+  {
+   "line": 37,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 3649459"
+  },
+  {
+   "line": 37,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 13725"
+  },
+  {
+   "line": 38,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2402720"
+  },
+  {
+   "line": 38,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 14731"
+  },
+  {
+   "line": 39,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2417956"
+  },
+  {
+   "line": 39,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 14776"
+  },
+  {
+   "line": 40,
+   "col": 20,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2229642"
+  },
+  {
+   "line": 40,
+   "col": 31,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 30: kernel 12573, card 12546"
+  },
+  {
+   "line": 48,
+   "col": 45,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card -1103920"
+  },
+  {
+   "line": 68,
+   "col": 6,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card -3572773"
+  },
+  {
+   "line": 69,
+   "col": 29,
+   "mutation": "+= → -=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card -3572838"
+  },
+  {
+   "line": 69,
+   "col": 46,
+   "mutation": "-= → +=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 3572837"
+  },
+  {
+   "line": 88,
+   "col": 82,
+   "mutation": "Math.max( → Math.min(",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 116,
+   "col": 73,
+   "mutation": "Math.min( → Math.max(",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "Failed to execute 'writeBuffer' on 'GPUQueue': Number of bytes to write is too large"
+  },
+  {
+   "line": 30,
+   "col": 8,
+   "mutation": ">= → >",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 126 at site 47: kernel 1155578, card 1156995"
+  },
+  {
+   "line": 61,
+   "col": 8,
+   "mutation": ">= → >",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 239: kernel 2011480, card 2182114"
+  },
+  {
+   "line": 123,
+   "col": 19,
+   "mutation": "> → >=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: the card gave nothing back at tick 0"
+  },
+  {
+   "line": 44,
+   "col": 26,
+   "mutation": "< → <=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 774114"
+  },
+  {
+   "line": 66,
+   "col": 26,
+   "mutation": "< → <=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 3588638"
+  },
+  {
+   "line": 79,
+   "col": 84,
+   "mutation": "=== → !==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 79,
+   "col": 22,
+   "mutation": "!== → ===",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 79,
+   "col": 52,
+   "mutation": "!== → ===",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 130,
+   "col": 28,
+   "mutation": "!== → ===",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 85552"
+  },
+  {
+   "line": 23,
+   "col": 102,
+   "mutation": "== → !=",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 48,
+   "col": 18,
+   "mutation": "&& → ||",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 87,
+   "col": 57,
+   "mutation": "|| → &&",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "Failed to execute 'createShaderModule' on 'GPUDevice': Failed to read the 'code' property from 'GPUShaderModuleDescriptor': Required member is undefin"
+  },
+  {
+   "line": 32,
+   "col": 42,
+   "mutation": "+ 1 → - 1",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2609328"
+  },
+  {
+   "line": 42,
+   "col": 29,
+   "mutation": "+ 1 → - 1",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 63,
+   "col": 29,
+   "mutation": "+ 1 → - 1",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 8359"
+  },
+  {
+   "line": 127,
+   "col": 120,
+   "mutation": "- 1 → + 1",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card 421057"
+  },
+  {
+   "line": 23,
+   "col": 74,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 2 at site 22: kernel 2354806, card 696422"
+  },
+  {
+   "line": 23,
+   "col": 82,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 730121"
+  },
+  {
+   "line": 47,
+   "col": 34,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1939265831"
+  },
+  {
+   "line": 47,
+   "col": 50,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1618009574"
+  },
+  {
+   "line": 52,
+   "col": 32,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 1804535672"
+  },
+  {
+   "line": 52,
+   "col": 71,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: voltage at site 22: kernel 14794, card 20151"
+  },
+  {
+   "line": 68,
+   "col": 11,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: inhibitor at site 22: kernel 3572773, card 1749441344"
+  },
+  {
+   "line": 72,
+   "col": 14,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: loudness at site 22: kernel 1684229, card -1691332544"
+  },
+  {
+   "line": 79,
+   "col": 108,
+   "mutation": ">> → <<",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 1 at site 22: kernel 2388506, card 730121"
+  },
+  {
+   "line": 23,
+   "col": 88,
+   "mutation": "& → |",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 6 at site 22: kernel 686304, card 2344688"
+  },
+  {
+   "line": 23,
+   "col": 96,
+   "mutation": "& → |",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 79,
+   "col": 126,
+   "mutation": "& → |",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 35,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2716544"
+  },
+  {
+   "line": 36,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1933046"
+  },
+  {
+   "line": 37,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 2850540"
+  },
+  {
+   "line": 38,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1854726"
+  },
+  {
+   "line": 39,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1867988"
+  },
+  {
+   "line": 40,
+   "col": 9,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 1728896"
+  },
+  {
+   "line": 48,
+   "col": 13,
+   "mutation": "!= → ==",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "a rough field: big, small and negative numbers, 127 channels: channel 0 at site 22: kernel 2212847, card 554464"
+  },
+  {
+   "line": 42,
+   "col": 14,
+   "mutation": "u32( → i32(",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "[Invalid ShaderModule (unlabeled)] is invalid due to a previous error.\n - While validating compute stage ([Invalid ShaderModule (unlabeled)], entryPoi"
+  },
+  {
+   "line": 63,
+   "col": 14,
+   "mutation": "u32( → i32(",
+   "killed": true,
+   "on": "google swiftshader (software)",
+   "by": "[Invalid ShaderModule (unlabeled)] is invalid due to a previous error.\n - While validating compute stage ([Invalid ShaderModule (unlabeled)], entryPoi"
+  }
+ ],
+ "passes": [
+  {
+   "adapter": "google swiftshader (software)",
+   "when": "2026-12-28T20:08:04.624Z",
+   "checks": 24302192,
+   "ran": 154,
+   "seconds": 52
+  }
+ ],
+ "run": 154,
+ "killed": 154,
+ "equivalent": 0,
+ "equivalents": [],
+ "survived": 0,
+ "survivors": [],
+ "clean": true
+}

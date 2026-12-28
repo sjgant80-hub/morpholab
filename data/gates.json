@@ -1,0 +1,294 @@
+{
+ "v": "morpholab-gates/1",
+ "witness": "v0.7 (vendor/witness)",
+ "total": 863,
+ "killed": 863,
+ "baselined": 0,
+ "clean": true,
+ "files": {
+  "kernel/blueprint.mjs": {
+   "total": 10,
+   "killed": 10,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "2aa80d9977a556bc2359d58771ab0ef849430fd895348aa6ec65df252e6da951",
+   "tests": {
+    "test/blueprint.test.mjs": "f5111633266042dce72643c3f9b9675ee6981549c72e2a1186a6a702e82d2a51"
+   },
+   "seconds": 835
+  },
+  "kernel/body.mjs": {
+   "total": 129,
+   "killed": 129,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "1bc3d8977e0a8010d194c32e73e6cfb7f6f235ca92f047c99715f117b8752126",
+   "tests": {
+    "test/body.test.mjs": "0b7bdd58b4bb4a957ebb08dfa717c01d0028a3cada985f3f864b63bd3f5ddb7a"
+   },
+   "seconds": 2174
+  },
+  "kernel/chain.mjs": {
+   "total": 41,
+   "killed": 41,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "7597d78366c7c56128eaef64c573a7cd868276ebbe859469bdf75485ab0b4292",
+   "tests": {
+    "test/chain.test.mjs": "6911189e28e12e0b84690eea30c140dcd420b31dfc53d489ae5b68a5d7cd2298"
+   },
+   "seconds": 686
+  },
+  "kernel/chamfer.mjs": {
+   "total": 39,
+   "killed": 39,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "b182d0093e7195b9e4ab51ad8550426162d1e4001da5fb461f1c847595f70678",
+   "tests": {
+    "test/chamfer.test.mjs": "470c824f6ccb04f13caae21372288dd2a458436247f5c026c760d5dd8846fda3"
+   },
+   "seconds": 1043
+  },
+  "kernel/cut.mjs": {
+   "total": 52,
+   "killed": 52,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "fd1d9df6cc9ba5a6eeb92976ce593819d9a35549027ecc8da39314d5139c5ea6",
+   "tests": {
+    "test/cut.test.mjs": "216a2f79a227ca5e89d80b3ca744bc2ef7835e5f183a15b1948eb5df8970d8aa"
+   },
+   "seconds": 804
+  },
+  "kernel/device.mjs": {
+   "total": 13,
+   "killed": 13,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "bf6f18ba0c7560c71390dceacde58e9e86773bc9ad6d18ca539bd5d3e4e15dfb",
+   "tests": {
+    "test/device.test.mjs": "6b94c5359a396b56947bec4af4e450ee9546936d6c9d30375406a8b9ca76391a"
+   },
+   "seconds": 196
+  },
+  "kernel/disc.mjs": {
+   "total": 39,
+   "killed": 39,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "691a5b5a1c2035ac47152ba8ef1a13eab251d5dac1a240ef0738946930234566",
+   "tests": {
+    "test/disc.test.mjs": "f1b380b9259a568daa7b17f5467c63eb1e43e0846228387a897d1b65e18000c5"
+   },
+   "seconds": 648
+  },
+  "kernel/engine.mjs": {
+   "total": 32,
+   "killed": 32,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "d728c3fb95e3bf5c6b6d2c7a6530fc3b729dd3e73bfd8b32800671bb060dd86a",
+   "tests": {
+    "test/engine.test.mjs": "1fb189092975a25f900f2654cefaca50d6f119179b995d85b1cd8b43d27484cd"
+   },
+   "seconds": 1021
+  },
+  "kernel/field.mjs": {
+   "total": 18,
+   "killed": 18,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "3f1385565219fd08f1309392decb4a4baad9941b06c6dd5e4c9361bdb41ec686",
+   "tests": {
+    "test/field.test.mjs": "dd9fc1ed0f3ebeece9f94e4c757e33f7e9f6c2ccd84560f2369984a8d0e56042"
+   },
+   "seconds": 227
+  },
+  "kernel/genome.mjs": {
+   "total": 26,
+   "killed": 26,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "bdf23d072cec5759fd25f5a6510766ede852ad36e1c46dc3eed880ab5b9f8d78",
+   "tests": {
+    "test/genome.test.mjs": "4af20bcdcc8416671147f662e5bdd4bdadf32b0b889b3b6cf623e4c5a7f2c12b"
+   },
+   "seconds": 186
+  },
+  "kernel/grow.mjs": {
+   "total": 71,
+   "killed": 71,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "31b6ca84b4f8d0331a5168059ee4170f3cd3b741a5c84e0659d6332217b6f183",
+   "tests": {
+    "test/grow.test.mjs": "eae975cb4ec83ba76af4515d28b5780993ab0257bbc8a53c28a91c92c5d0d57f"
+   },
+   "seconds": 1338
+  },
+  "kernel/heal.mjs": {
+   "total": 30,
+   "killed": 30,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "be80686e97fbad12c7501460719e18757d5d8bc2e3b0a3b91cc1d059241d0ec2",
+   "tests": {
+    "test/heal.test.mjs": "1f713ac25c836883ebca735054f9353e61c543bb61fcbb7ae95a36363e8e99fb"
+   },
+   "seconds": 406
+  },
+  "kernel/kabsch.mjs": {
+   "total": 20,
+   "killed": 20,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "07962ab28943c49301ae627711c32557d19f751590297de578920771e356c686",
+   "tests": {
+    "test/kabsch.test.mjs": "24b797dde53a462d908de3764b4d2faa398d7cd4f8a18ab02486655a04409478"
+   },
+   "seconds": 102
+  },
+  "kernel/ladder.mjs": {
+   "total": 64,
+   "killed": 64,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "608fecf4c9b4b0ad97a597a61546e8df760086e6e6bbd9b2480769a976a1e55c",
+   "tests": {
+    "test/ladder.test.mjs": "ed29cd38536501bc140a60fef1ca6b7ff0379a8996d8f12253cbd2233b8a0ebf"
+   },
+   "seconds": 1357
+  },
+  "kernel/measure.mjs": {
+   "total": 25,
+   "killed": 25,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "a3c58b5824c6fa813fc425c356412f543d4acb3fbbdc05774c592df002d2c56d",
+   "tests": {
+    "test/measure.test.mjs": "83237a99df3d5671725261b5b3b1dd1dc3a8d8d9039cefd9d2c86bb7a5dc04d9"
+   },
+   "seconds": 265
+  },
+  "kernel/mseq.mjs": {
+   "total": 16,
+   "killed": 16,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "8f3e2e5039197d2af785b5eeaf5cb0b13d3d880fdb2f5886e0108c73e4340be0",
+   "tests": {
+    "test/mseq.test.mjs": "892700215886c1c5604814a995354eb6a78ecdf263e2b41f1d2de87cc40d9e48"
+   },
+   "seconds": 62
+  },
+  "kernel/pdb.mjs": {
+   "total": 28,
+   "killed": 28,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "e3e4363b4f3cd8069eb3e8b1b82c78740766dc2fc0b9f459677ab1bc5815aa13",
+   "tests": {
+    "test/pdb.test.mjs": "7f77709f91b35099df938c9a159ce78f72f259f668a9d5fd1561b2a57bf8f8be"
+   },
+   "seconds": 472
+  },
+  "kernel/phi.mjs": {
+   "total": 34,
+   "killed": 34,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "4d9173f8d1e910c24618f83081e37fa20770c20458245df5ab8618408630599d",
+   "tests": {
+    "test/phi.test.mjs": "a1d517cdd470f9b4dc1b8b40102c31688fa24b4ce6b8b18b9c2b36d29cd01f9e"
+   },
+   "seconds": 956
+  },
+  "kernel/receipt.mjs": {
+   "total": 28,
+   "killed": 28,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "bd4ac2abb37d6a6de7623db0743e85a3891943064a357d8f0fbc2fddcc02bb12",
+   "tests": {
+    "test/receipt.test.mjs": "0030a40ccb0a5bc3bd536a4a762ed2d220505303dbb6064fd32f7f22b9fe4fdb"
+   },
+   "seconds": 341
+  },
+  "kernel/replay.mjs": {
+   "total": 25,
+   "killed": 25,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "b6b02d4b7e4a61e59b5ca2fd332da295efc35a6231fe4ae593281ee66998d6c3",
+   "tests": {
+    "test/replay.test.mjs": "376697040eabb6175ca667b86e17574ae0220835760a6fd493db31bed68b59b6"
+   },
+   "seconds": 517
+  },
+  "kernel/seed.mjs": {
+   "total": 26,
+   "killed": 26,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "731e3eb6036a06a2bc1c1b08ff7e7433805ce4f6e5f47c207d608f5d58248cb4",
+   "tests": {
+    "test/seed.test.mjs": "7202a9cae8e79374ce1c2711fbeaad34a46f387f04721c73d54ecd37bd5d1d35"
+   },
+   "seconds": 172
+  },
+  "kernel/shape.mjs": {
+   "total": 17,
+   "killed": 17,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "18f280742526c42bece34844bec2dc3770695c98aa074faf24504c0ed0f8b343",
+   "tests": {
+    "test/shape.test.mjs": "faed984bea93e2edcbfb309cb744f620ad304f25edc666f5d055c57254ad2b77"
+   },
+   "seconds": 94
+  },
+  "kernel/stl.mjs": {
+   "total": 33,
+   "killed": 33,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "7559520c997cf1416b1e9111741c39534e72bc8c232097c2c29202e6d8f04611",
+   "tests": {
+    "test/stl.test.mjs": "4c49e3bf6abed131021536f5f26ff7b195886abfb69a90b7cc502971c493e495"
+   },
+   "seconds": 237
+  },
+  "kernel/verdict.mjs": {
+   "total": 26,
+   "killed": 26,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "3a5bd07e5a68457cb10443699262f460bba7ef5e24e05182bdb8a8616c545115",
+   "tests": {
+    "test/verdict.test.mjs": "95f605af189788fe13d20c4ef3ff11df5aefc842714b8f10c67bdf69f9dfa251"
+   },
+   "seconds": 201
+  },
+  "kernel/wire.mjs": {
+   "total": 21,
+   "killed": 21,
+   "ignored": 0,
+   "clean": true,
+   "sha256": "5e6efdd2428e6bb4a30dee1424c8abef980b21fbf671da16ce72ab973bb2a91d",
+   "tests": {
+    "test/wire.test.mjs": "c1ca6942ea633075cd5a549e258d59b3038347fe5743d78659cad688fc639406"
+   },
+   "seconds": 172
+  }
+ },
+ "notGated": {
+  "kernel/params.mjs": "the model numbers and the eight arms, and no logic at all: witness finds no operator in the file to flip, and says so rather than call it clean. Every number in it is pinned by test/params.test.mjs, and each one is exercised by the gate of the kernel that reads it: a changed number changes a pinned body.",
+  "src/assays.mjs, src/run.mjs": "the harness that builds a tank, calls the gated kernels tick by tick and hands what happened to kernel/measure.mjs and kernel/chamfer.mjs. It decides nothing a kernel does not. Gated by reproduction: test/identity.test.mjs re-runs it from a seed and the numbers come back exactly.",
+  "page/**, index.html": "the I/O shell: canvas, WebGPU, WebGL, pointer, files, downloads. It holds no rule of the tank. On start it runs the GPU field step and the gated kernel side by side on the same body and refuses the GPU if one number differs; test/page.test.mjs and scripts/walk.mjs drive the built page in Chrome.",
+  "page/field-gpu.js": "kernel/field.mjs restated in WGSL for the GPU. Held to the gated kernel value for value by scripts/gpu-parity.mjs (data/gpu-parity.json), and put through its own mutation gate by scripts/wgsl-gate.mjs (the method is live-weights', by way of konomi-colony; data/wgsl-gate.json), on this machine's GPU and on Chrome's software adapter.",
+  "scripts/**": "build, seal, gate and science scripts: they produce files, they are not shipped, and each has a --check that CI runs.",
+  "vendor/**": "other estate organs, byte for byte, each pinned by SHA-256 in its SOURCE.json and gated in its own repository; test/vendor.test.mjs fails on any drift.",
+  "genome/**": "the estate genome's hook template, byte for byte; gated in estate-genome."
+ }
+}

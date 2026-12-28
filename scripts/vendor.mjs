@@ -16,11 +16,11 @@ export const ORGANS = [
   { organ: 'foldsig', why: 'the generative-recipe format the exported genome IS: canonical form, round trip, content hash, the closing witness, non-masking compose', files: [['foldsig.mjs', 'foldsig.mjs']] },
   { organ: 'fold-coords', why: 'the one cosine metric two forms are compared with: is the healed body the same form as the body that was cut', files: [['fold.mjs', 'fold.mjs']] },
   { organ: 'the-seed', why: 'the axiom floor: exact whole-number arithmetic with no rounding, which every rung of every body is reduced to', files: [['src/floor.mjs', 'floor.mjs']] },
-  { organ: 'mind-law-predicts', as: 'gep', why: 'the mind-law measures file that carries the estate constant 0.6180339887498949: taken from here, never retyped. The file was written in konomi-ultraseed (computer/gep-law.mjs, mutation-gated 23 of 23 there on 2026-12-27) and is published byte for byte in this repository', files: [['vendor/gep/gep-law.mjs', 'gep-law.mjs']] },
+  { organ: 'mind-law-predicts', as: 'gep', why: 'the mind-law measures file that carries the estate constant 0.6180339887498949: taken from here, never retyped. The file was mutation-gated 23 of 23 in the build it was written in, on 2026-12-27, and is published byte for byte in this repository', files: [['vendor/gep/gep-law.mjs', 'gep-law.mjs']] },
   { organ: 'world-engine', why: 'the counter-hash dice: one draw per (key, tick, site, stream), identical wherever it is computed', files: [['src/planner.mjs', 'planner.mjs']], cores: [{ from: 'planner.mjs', to: 'dice-core.mjs', names: ['pcg', 'hashU'] }] },
   { organ: 'konomi-colony', why: 'the colony dice doors (uni, tri) over that hash, and the sealed ruling rules: versus, rule, band, dissociation, with their margin and their share of seeds', files: [['kernel/dice.mjs', 'dice.mjs'], ['kernel/verdict.mjs', 'verdict.mjs']], cores: [{ from: 'dice.mjs', to: 'dice-core.mjs', names: ['int', 'uni', 'tri'], exports: ['uni', 'tri'], prelude: "import { hashU } from '../world-engine/dice-core.mjs';" }, { from: 'verdict.mjs', to: 'verdict-core.mjs', names: ['num', 'list', 'MARGIN', 'versus', 'rule', 'band', 'dissociation'], exports: ['MARGIN', 'WINS', 'versus', 'rule', 'band', 'dissociation'] }] },
   { organ: 'live-weights', why: 'the WebGPU plumbing: the headless-Chrome driver its shader gate runs on, and the gate\'s own mutant generator', files: [['test/browser.mjs', 'browser.mjs'], ['scripts/wgsl-gate.mjs', 'wgsl-gate.mjs'], ['scripts/deep-gate.mjs', 'deep-gate.mjs']] },
-  { organ: 'konomi-mesh', why: 'the device ladder: the rungs a build was already measured on, so the phone path here is that path', files: [['src/ladder.mjs', 'ladder.mjs']], rungs: true },
+  { organ: 'konomi-mesh', why: 'the device ladder: the rungs a build was already measured on, so the phone path here is that path', files: [['src/ladder.mjs', 'ladder.mjs']], cores: [{ to: 'rungs-core.mjs', from: 'ladder.mjs', names: ['RUNGS', 'ORDER'] }] },
 ];
 // where each repository is checked out on the building machine; ESTATE_HOME moves the default
 const HOME = process.env.ESTATE_HOME || '..';
@@ -43,7 +43,14 @@ export function extract(src, name) {
     return '';
   }
   const c = new RegExp(`(^|\\n)(?:export )?const ${name} = [^\\n]*`).exec(s);
-  return c ? s.slice(c.index + c[1].length, c.index + c[0].length).replace(/^export /, '') : '';
+  if (!c) return '';
+  const start = c.index + c[1].length; let end = c.index + c[0].length, depth = 0;
+  // a table written over several lines: carry on to the bracket that closes the one its first line opened
+  for (let i = start; i < end; i++) { if (s[i] === '{' || s[i] === '[') depth++; else if (s[i] === '}' || s[i] === ']') depth--; }
+  for (let i = end; depth > 0 && i < s.length; i++) { if (s[i] === '{' || s[i] === '[') depth++; else if (s[i] === '}' || s[i] === ']') depth--; end = i + 1; }
+  if (depth !== 0) return '';
+  if (s[end] === ';') end++;
+  return s.slice(start, end).replace(/^export /, '');
 }
 /** coreOf(src, spec, dir) → the text of a *-core.mjs: the named declarations, in order, and the exports, and nothing else. */
 export function coreOf(src, spec, dir) {
@@ -63,9 +70,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       for (const [from, to] of o.files) { const bytes = git(repo, ['show', `HEAD:${from}`]); mkdirSync(dirname(join(dir, to)), { recursive: true }); writeFileSync(join(dir, to), bytes); files[to] = { from, sha256: sha(bytes) }; }
       const rec = { repo: `sjgant80-hub/${o.organ}`, commit, why: o.why, files };
       for (const core of o.cores || []) { const text = coreOf(readFileSync(join(dir, core.from), 'utf8'), core, name); if (!text) throw new Error(`cannot cut ${core.names} out of ${o.organ}`); writeFileSync(join(dir, core.to), text); (rec.cores = rec.cores || []).push({ file: core.to, cutFrom: core.from, names: core.names, exports: core.exports || core.names, sha256: sha(text) }); }
-      if (o.rungs) { if (git(repo, ['status', '--porcelain', 'src']).toString().trim() !== '') throw new Error(`${o.organ}/src is not at its committed head`); const m = await import(pathToFileURL(join(process.cwd(), repo, 'src/ladder.mjs')).href); const rungs = { order: m.ORDER, rungs: m.RUNGS }; const text = JSON.stringify(rungs, null, 1) + '\n'; writeFileSync(join(dir, 'rungs.json'), text); rec.rungs = { file: 'rungs.json', readFrom: 'RUNGS and ORDER as ladder.mjs exports them', sha256: sha(text) }; }
       writeFileSync(srcFile, JSON.stringify(rec, null, 1) + '\n');
-      console.log(`vendored ${name} @ ${commit.slice(0, 10)}: ${Object.keys(files).length} file(s)${(o.cores || []).map((c) => ', core ' + c.to).join('')}${o.rungs ? ', rungs.json' : ''}`);
+      console.log(`vendored ${name} @ ${commit.slice(0, 10)}: ${Object.keys(files).length} file(s)${(o.cores || []).map((c) => ', core ' + c.to).join('')}`);
     } else {
       const rec = existsSync(srcFile) ? JSON.parse(readFileSync(srcFile, 'utf8')) : null;
       if (!rec) { console.log(`MISSING ${srcFile}`); bad++; continue; }

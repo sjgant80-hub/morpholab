@@ -5,7 +5,8 @@
 //   toStl(mask, G, size, name)  the file's bytes       faces(mask, G)  how many skin faces a body has
 //   volumeOf(bytes)             the volume a binary STL encloses (signed tetrahedra), and its triangle count
 // Pure and total: nothing here throws.
-const int = (x) => Number.isInteger(x);
+import { isMask } from './chamfer.mjs';
+
 // the four corners of each of the six faces of a unit cube, in an order that winds outward (+x −x +y −y +z −z)
 const FACE = [
   [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]],
@@ -13,8 +14,16 @@ const FACE = [
   [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]],
 ];
 const NORMAL = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-const good = (mask, G) => int(G) && G >= 1 && G <= 256 && !!mask && mask.length === G * G * G;
-const open = (mask, G, x, y, z, d) => { const a = x + NORMAL[d][0], b = y + NORMAL[d][1], c = z + NORMAL[d][2]; return a < 0 || b < 0 || c < 0 || a >= G || b >= G || c >= G || mask[a + G * (b + G * c)] !== 1; };
+const good = isMask;
+// does face d of the cell at (x, y, z) look onto an empty site or the wall of the tank
+function open(mask, G, x, y, z, d) {
+  const a = x + NORMAL[d][0], b = y + NORMAL[d][1], c = z + NORMAL[d][2];
+  if (a < 0) return true;
+  if (b < 0) return true;
+  if (a >= G) return true;
+  if (b >= G) return true;
+  return mask[a + G * (b + G * c)] !== 1;              // above the top plane and below the bottom one there is no site at all
+}
 
 /** faces(mask, G) → the number of cell faces that look onto an empty site (or onto the wall of the tank). */
 export function faces(mask, G) {

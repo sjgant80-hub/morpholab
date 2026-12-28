@@ -3,19 +3,21 @@
 //   levels(tree, r1sq, blind)   the squared lobe radius for every level of a ladder
 //   loudness(tree, blind)       the signal strength for every level: its share of full strength, a whole number
 //   start(o)                    a tank with the root organiser planted in the middle
-//   step(b)                     one tick                         growTo(b, max)  tick until the body is whole
-//   wound(b, arm, pct)          the sealed cut, with what the arm does at the cut
-//   census(b)                   what the readout shows: cells, organisers a rung, the ledger's worst drift
+//   step(b)                     one tick  =  stepBody(b), the cells' half  +  the field's half  +  tock(b), the clock
+//   growTo(b, max)              tick until the body is whole
+//   cutWith(b, cut)             a cut from its record, with what the arm does at a cut      wound(b, pct)  the sealed cut
+//   ledger(b)                   the worst |density x survival − 1| over the living organisers, this tick
+//   census(b)                   what the readout shows: cells, organisers a rung, whether each rung adds up to one
 // Pure given the body; nothing throws.
 import { MODEL, ARMS } from './params.mjs';
-import { ORG, newBody, siteOf, birth, crown, living, restOf } from './body.mjs';
+import { ORG, newBody, siteOf, birth, living, restOf, isBody } from './body.mjs';
 import { fieldTick } from './field.mjs';
-import { fill, spawn, whole } from './grow.mjs';
+import { fill, spawn, whole, enthrone } from './grow.mjs';
 import { wave, regrow, starve } from './heal.mjs';
-import { cutPlane, flatten } from './cut.mjs';
+import { planeFor, taken, excise, flatten } from './cut.mjs';
 import { keep, restore } from './blueprint.mjs';
-import { build, sized, radius2Golden, radius2Ratio, loudnessGolden, loudnessRatio, rungShares } from './ladder.mjs';
-import { conserved, drift } from './phi.mjs';
+import { build, sized, radius2Golden, radius2Ratio, loudnessGolden, loudnessRatio } from './ladder.mjs';
+import { conserved, drift, share, part } from './phi.mjs';
 import { traits } from './genome.mjs';
 
 const int = (x) => Number.isInteger(x);
@@ -50,45 +52,84 @@ export function start(o) {
   b.genome = t !== null && t.valid ? t.name : null;
   const mid = b.G >> 1, at = siteOf(b, mid, mid, mid);
   birth(b, at, { lobe: 0, ox: 0, oy: 0, oz: 0, flag: ORG, rest: 0, V: restOf(0) });
-  crown(b, at, 0, 0, r2ByLevel[0]);
+  enthrone(b, at, 0, 0);
   return b;
 }
 
-/** step(b) → one tick. Returns what happened in it. */
-export function step(b) {
+/** stepBody(b) → the cells' half of a tick: the organisers listen and spawn, the lobes fill, and after a cut the wave
+ *  moves and the woken cells regrow and starve (or, in the arm that kept a copy, the copy is restored). The field's
+ *  half is fieldTick, which a graphics card can take over. Returns what happened. */
+export function stepBody(b) {
+  if (!isBody(b)) return { made: 0, filled: 0, fired: 0, regrown: 0, starved: 0, copied: 0 };
   const made = spawn(b), filled = fill(b);
   let fired = 0, regrown = 0, starved = 0, copied = 0;
   if (b.cut) { if (b.copy) copied = restore(b); else { fired = wave(b); regrown = regrow(b); starved = starve(b); } }
-  fieldTick(b, living(b));
-  b.tick += 1;
   return { made: made.length, filled, fired, regrown, starved, copied };
+}
+
+/** tock(b) → the tick is over: the clock moves on by one. Returns the new tick. */
+export function tock(b) {
+  if (!isBody(b)) return 0;
+  b.tick += 1;
+  return b.tick;
+}
+
+/** step(b) → one tick: the cells' half, the field's half, the clock. Returns what happened in it. */
+export function step(b) {
+  const did = stepBody(b);
+  if (!isBody(b)) return did;
+  fieldTick(b, living(b));
+  tock(b);
+  return did;
 }
 
 /** growTo(b, max) → tick until the body is whole, or for max ticks. Returns the number of ticks taken. */
 export function growTo(b, max) {
+  if (!isBody(b)) return 0;
   const budget = int(max) && max > 0 ? max : MODEL.GROW_MAX;
   let t = 0;
   while (t < budget && !whole(b)) { step(b); t++; }
   return t;
 }
 
-/** wound(b, pct) → the sealed cut: the blueprint arm keeps its copy first, the body is cut at the plane, and the
- *  flat-voltage arm is flattened. { x, removed, flatLevel }. */
-export function wound(b, pct) {
-  const arm = ARMS[b.arm] || ARMS.law;
-  if (arm.blueprint) keep(b);
-  const c = cutPlane(b, pct);
-  return { x: c.x, removed: c.removed, flatLevel: arm.flat ? flatten(b) : -1 };
+/** cutWith(b, cut) → make the cut a record describes (see cut.mjs), with what the body's arm does at a cut: the arm
+ *  that is handed the answer keeps its copy first, once, of the body as it was before its first cut; the flat-voltage
+ *  arm is flattened after every cut. A record that takes no cell changes nothing. { removed, flatLevel }. */
+export function cutWith(b, cut) {
+  if (!isBody(b)) return { removed: 0, flatLevel: -1 };
+  const sites = taken(b, cut), arm = ARMS[b.arm] || ARMS.law;
+  if (sites.length === 0) return { removed: 0, flatLevel: -1 };
+  if (arm.blueprint && b.copy === null) keep(b);
+  const removed = excise(b, sites);
+  return { removed, flatLevel: arm.flat ? flatten(b) : -1 };
 }
 
-/** census(b) → { cells, organisers, rungs: [{ rung, alive, of, whole }], drift }: how many organisers each rung holds
- *  of those the ladder names, whether each rung's shares add up to exactly one, and the worst |density x survival − 1|
- *  over every living organiser's ledger. */
-export function census(b) {
-  const here = b.org.filter((o) => o.site !== -1).map((o) => o.ord), nodes = b.tree.nodes;
-  const shares = rungShares(b.tree, here);
-  const rungs = shares.map((s, n) => ({ rung: n, alive: s.length, of: b.tree.counts[n], whole: conserved(s).exact }));
+/** wound(b, pct) → the sealed cut: the far end of the body, by share of its cells. { x, removed, flatLevel }. */
+export function wound(b, pct) {
+  if (!isBody(b)) return { x: 0, removed: 0, flatLevel: -1 };
+  const x = planeFor(b, pct).x, c = cutWith(b, { kind: 'share', pct });
+  return { x, removed: c.removed, flatLevel: c.flatLevel };
+}
+
+/** ledger(b) → the worst |density x survival − 1| over every living organiser's own tracked numbers, this tick. An
+ *  organiser whose ledger is not a number counts as infinitely far, so a broken ledger can never pass a bound. */
+export function ledger(b) {
+  if (!isBody(b)) return Infinity;
   let worst = 0;
-  for (const ord of here) { const d = drift(nodes[ord].density, nodes[ord].survival); if (d > worst) worst = d; }
-  return { cells: b.cells, organisers: here.length, rungs, drift: worst };
+  for (const o of b.org) if (o.site !== -1) worst = Math.max(worst, drift(o.density, o.survival));
+  return worst;
+}
+
+/** census(b) → { cells, organisers, rungs: [{ rung, alive, of, whole }], whole, drift }: how many organisers each rung
+ *  holds of those the ladder names, and whether the shares of the organisers that are THERE, each at the level it holds
+ *  NOW, add up to exactly one. A rung is whole only then; the body is whole when every rung is. After a cut the sums
+ *  fall short; a body healed at the wrong levels adds up to the wrong number, and is reported as wrong. */
+export function census(b) {
+  if (!isBody(b)) return { cells: 0, organisers: 0, rungs: [], whole: false, drift: Infinity };
+  const nodes = b.tree.nodes, golden = b.tree.kind === 'golden';
+  const shares = Array.from({ length: b.tree.rungs }, () => []);
+  let organisers = 0;
+  for (const o of b.org) if (o.site !== -1) { organisers += 1; const n = nodes[o.ord]; if (shares[n.rung]) shares[n.rung].push(golden ? share(o.level) : part(b.tree.counts[o.level] || 1)); }
+  const rungs = shares.map((s, n) => ({ rung: n, alive: s.length, of: b.tree.counts[n], whole: conserved(s).exact }));
+  return { cells: b.cells, organisers, rungs, whole: rungs.every((r) => r.whole), drift: ledger(b) };
 }

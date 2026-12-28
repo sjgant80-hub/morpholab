@@ -44,9 +44,9 @@ export function zeq(x, y) { return pair(x) && pair(y) && x[0] === y[0] && x[1] =
 export function zval(x) { return pair(x) ? x[0] + x[1] * PHI : NaN; }
 /** fib(n) → the n-th Fibonacci number (fib(0) = 0, fib(1) = 1), for n from 0 to 70. Out of range gives 0. */
 export function fib(n) {
-  if (!int(n) || n < 0 || n > 70) return 0;
+  if (!int(n) || n > 70) return 0;
   let a = 0, b = 1;
-  for (let i = 0; i !== n; i++) { const c = a + b; a = b; b = c; }
+  for (let i = 0; i < n; i++) { const c = a + b; a = b; b = c; }
   return a;
 }
 
@@ -62,27 +62,32 @@ export function shareValue(s) {
 
 const gcd = (a, b) => { let x = a, y = b; while (y !== 0) { const t = x % y; x = y; y = t; } return x; };
 // the whole-number sum handed to the axiom floor: "0 + 3 - 2 + ..." is a sum the-seed works out exactly
-const ask = (terms) => terms.reduce((s, t) => s + (t < 0 ? ' - ' + String(-t) : ' + ' + String(t)), '0');
+const ask = (terms) => terms.reduce((s, t) => s + (Math.sign(t) === -1 ? ' - ' : ' + ') + String(Math.abs(t)), '0');
 
 /** conserved(shares) → { exact, sum, den, floor }: do these shares add up to exactly one? sum is the Z[phi] pair of the
- *  numerators over the common denominator den; exact is true only when that pair is [den, 0] AND the axiom floor,
- *  working both whole-number sums out again by itself, agrees. An empty list, or a share that is not one, is not exact. */
+ *  numerators over the common denominator den, added here; floor is the axiom floor's own ruling, which works the two
+ *  whole-number sums out again by itself and is true only when the first is den and the second is nought. exact is the
+ *  floor's ruling. A list that is not a list of shares, or whose numbers leave the whole numbers a double holds, is
+ *  not exact. */
 export function conserved(shares) {
   const list = Array.isArray(shares) ? shares : [];
-  const good = list.length > 0 && list.every((s) => s instanceof Object && pair(s.num) && int(s.den) && s.den >= 1);
-  if (!good) return { exact: false, sum: [0, 0], den: 1, floor: false };
+  if (!list.every((s) => s instanceof Object && pair(s.num) && int(s.den) && s.den >= 1)) return { exact: false, sum: [0, 0], den: 1, floor: false };
   const den = list.reduce((d, s) => (d * s.den) / gcd(d, s.den), 1);
   if (!int(den)) return { exact: false, sum: [0, 0], den: 1, floor: false };
   const as = list.map((s) => s.num[0] * (den / s.den)), bs = list.map((s) => s.num[1] * (den / s.den));
-  if (!as.every(int) || !bs.every(int)) return { exact: false, sum: [0, 0], den, floor: false };
+  if (!as.every(int)) return { exact: false, sum: [0, 0], den, floor: false };
+  if (!bs.every(int)) return { exact: false, sum: [0, 0], den, floor: false };
   const sum = [as.reduce((x, y) => x + y, 0), bs.reduce((x, y) => x + y, 0)];
-  const floor = arith(ask(as)) === BigInt(den) && arith(ask(bs)) === 0n;
-  return { exact: sum[0] === den && sum[1] === 0 && floor, sum, den, floor };
+  const first = arith(ask(as)) === BigInt(den), second = arith(ask(bs)) === 0n;
+  const floor = first ? second : false;
+  return { exact: floor, sum, den, floor };
 }
 
 /** drift(density, survival) → how far the tracked product is from one: |density · survival − 1|. Not a number counts as
  *  infinitely far, so a broken ledger can never pass a bound. */
 export function drift(density, survival) {
+  if (typeof density !== 'number') return Infinity;
+  if (typeof survival !== 'number') return Infinity;
   const p = density * survival;
-  return typeof density === 'number' && typeof survival === 'number' && Number.isFinite(p) ? Math.abs(p - 1) : Infinity;
+  return Number.isFinite(p) ? Math.abs(p - 1) : Infinity;
 }

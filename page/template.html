@@ -3,62 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MorphoLab</title>
-<meta name="description" content="A living tank: drop a file in, a structure grows from it, cut it, and it heals. Every number is a sealed receipt you can re-derive in your browser.">
+<title>MorphoLab · a living tank: drop a file in, a body grows, cut it, it heals</title>
+<meta name="description" content="Drop any file onto the tank. A body grows from its bytes, cell by cell. Cut a piece out and it heals from local signalling alone: no stored shape anywhere. Export the genome, an STL, the receipt. It runs on your own graphics card and nothing leaves your browser.">
 <meta name="theme-color" content="#02070c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 /*HOUSE_CSS*/
+/*PAGE_CSS*/
 </style>
 </head>
 <body>
+<section class="tank glass" id="tank" aria-label="The tank: a living body grown from a file">
+  <canvas id="view" aria-label="The body, growing. Drag to turn it, scroll to come closer."></canvas>
+  <div id="cutline"></div>
+  <div class="hud tl"><b>MorphoLab</b><span id="say">A body is growing from the word <i>morpholab</i>. Drop any file in and it grows from that.</span></div>
+  <div class="hud tr" id="readout" aria-live="polite"><div class="lab" id="rLab">cells</div><div class="big" id="rCells">1</div>
+    <div class="row"><span id="rRungsLab">rungs</span><b id="rRungs">0 of 7</b></div>
+    <div class="row"><span>signal</span><span class="pips" id="rPips"></span></div>
+    <div class="row"><span id="rProductLab">product</span><b id="rProduct">1</b></div>
+    <div class="row" id="rHealRow" hidden><span id="rHealLab">from the body before the cut</span><b id="rHeal">0</b></div>
+    <div class="row" id="rFormRow" hidden><span>same form</span><b id="rForm">1</b></div>
+    <div class="row"><span>tick</span><b id="rTick">0</b></div>
+    <div class="row"><span id="rEngine">starting</span></div>
+    <div class="row"><span id="rRate"></span></div></div>
+  <div class="dock" role="toolbar" aria-label="Tank controls">
+    <span class="grp"><label class="btn primary" for="file" id="fileLabel">Drop or choose a file</label><input id="file" type="file" hidden>
+      <button id="growOne" type="button">Grow one for me</button>
+      <input id="word" type="text" placeholder="or type a word" maxlength="80" aria-label="A word to grow"><button id="growWord" type="button">Grow it</button></span>
+    <span class="sep"></span>
+    <span class="grp" id="tools"><button id="toolLook" type="button" aria-pressed="true">Look</button><button id="toolCut" type="button" aria-pressed="false">Cut: drag a line</button><button id="toolBrush" type="button" aria-pressed="false">Cut: paint</button></span>
+    <span class="sep"></span>
+    <span class="grp"><select id="arm" aria-label="Which body to grow"><option value="law">rung law</option><option value="nojunction">no junctions</option><option value="flat">flat voltage</option><option value="blueprint">stored blueprint</option><option value="uniform">even rungs</option><option value="random">random rungs</option><option value="blind">no survival</option><option value="scrambled">scrambled seed</option><option value="disc">flat disc</option></select>
+      <select id="size" aria-label="Tank size"><option value="auto" selected>tank: this device</option><option value="laptop">whole tank</option><option value="phone">middle tank</option><option value="node">small tank</option></select>
+      <button id="pause" type="button">Pause</button><button id="again" type="button">Regrow</button></span>
+    <span class="sep"></span>
+    <span class="grp"><button id="exGenome" type="button">Genome</button><button id="exStl" type="button">STL</button><button id="exReceipt" type="button">Receipt</button><button id="exReplay" type="button">Replay file</button></span>
+    <span class="sep"></span>
+    <span class="grp">
+      <details class="pop" id="chainBox"><summary>Sequence</summary><div class="popbody">
+        <h3>Chain mode</h3><p>Paste a protein sequence, or drop a FASTA or PDB file on the tank. It grows as a chain up the same seven rungs.</p>
+        <textarea id="seq" rows="4" spellcheck="false" placeholder="NLYIQWLKDGGPSSGRPPPS" aria-label="A protein sequence, one letter a residue"></textarea>
+        <div class="poprow"><button id="foldIt" type="button">Grow the chain</button><select id="real" aria-label="A real protein with a known structure"><option value="">or a real one</option></select><button id="exPdb" type="button">PDB</button></div>
+        <p id="chainSay">This is not a structure predictor. It is measured against real structures and the error is shown.</p>
+      </div></details>
+      <details class="pop" id="codex"><summary>Codex</summary><div class="popbody">
+        <h3>What you are looking at</h3><p>One body. Every lit sphere is a cell. The bright ones are organisers: each owns a lobe and speaks on 127 channels.</p>
+        <h3>The law</h3><p>Each rung holds 1.618 times the organisers of the last and each carries 0.618 of the signal. 1.618 times 0.618 is 1: every rung adds up to one, exactly.</p>
+        <h3>Cut and heal</h3><p>Cut it. Nothing knows the shape it had. A cell that lost a neighbour fires, the firing spreads through the junctions, and the cells regrow what their neighbours tell them.</p>
+        <h3>Break it on purpose</h3><p>Choose <b>no junctions</b>: it grows and cannot heal. Choose <b>flat voltage</b>: it heals into the wrong body.</p>
+        <h3>Bring a run back</h3><p>Drop a genome, a receipt or a replay file on the tank. The run is made again and checked against its own digest.</p>
+        <h3>Keys</h3><p><kbd>drag</kbd> turn · <kbd>wheel</kbd> closer · <kbd>C</kbd> cut · <kbd>B</kbd> paint · <kbd>L</kbd> look · <kbd>P</kbd> pause · <kbd>G</kbd> grow one</p>
+      </div></details>
+    </span>
+  </div>
+  <a class="down" href="#top">the proof ↓</a>
+  <div id="dropveil">Drop it in the tank</div>
+</section>
+
 <header class="hero" id="top">
-  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's rulings: cyan when it came out as predicted, red when it did not, gold while it is still being sealed."></canvas>
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · MorphoLab</p>
-    <h1>MorphoLab, <em>proven.</em></h1>
-    <p class="sub">A living tank: drop a file in, a structure grows from it, cut it, and it heals.</p>
-    <div class="cta"><a class="btn primary" href="#result">See the result →</a><a class="btn ghost" href="#glass">Judge it yourself</a></div>
+    <h1>Structure that grows itself, <em>and heals.</em></h1>
+    <p class="sub">Drop a file in the tank. A body grows from its bytes, cell by cell. Cut a piece out and it grows back from local signalling alone. No shape is stored anywhere.</p>
+    <div class="cta"><a class="btn primary" href="#tank">Back to the tank ↑</a><a class="btn ghost" href="#claims">The sealed experiment</a></div>
   </div>
-  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+  <p class="facet" id="facet" aria-live="polite"><!--FACET--></p>
 </header>
 
 <section class="pad" id="result">
   <div class="wrap">
     <p class="kline reveal">The result</p>
-    <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
-    <div class="stats" id="receipts">Sealing now.</div>
+    <h2 class="claim reveal"><!--HEADLINE--></h2>
+    <div class="stats" id="receipts"><!--RECEIPTS--></div>
   </div>
 </section>
 
 <section class="pad alt" id="claims">
   <div class="wrap">
-    <p class="kline reveal">The claims, written down first</p>
-    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
-    <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <p class="kline reveal">Thirteen rulings, each predicted before the run</p>
+    <h2 class="claim reveal"><!--TALLY--></h2>
+    <div class="stack reveal" id="rulings"><!--RULINGS--></div>
+    <!--ARMS-->
   </div>
 </section>
 
-<section class="pad proof" id="glass">
+<section class="pad" id="start">
   <div class="wrap">
-    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
-    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
-    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
-    <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
-      <p><b>One sealed run is one sealed run.</b> It says nothing about other inputs.</p>
-      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
-      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Five steps. <b>No account, no upload.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Load</b><span>Drag any file onto the tank: a song, a photo, a table, a sequence, a mesh. Or type a word.</span></li>
+      <li><b>Grow</b><span>The body forms, rung by rung. The readout counts cells, rungs and signal.</span></li>
+      <li><b>Cut</b><span>Drag a line across it, or paint a hole. The cells die.</span></li>
+      <li><b>Heal</b><span>Watch it grow back. The readout says how close it came, in body lengths.</span></li>
+      <li><b>Export</b><span>The genome, an STL for a printer, the receipt of the run.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Traced from <b>one sealed run.</b></h2>
+    <div class="figs reveal"><!--FIGURES--></div>
+    <!--HOW-->
+  </div>
+</section>
+
+<section class="pad" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">The blueprint</p>
+    <h2 class="claim reveal">Built from the estate's own organs. <b>None rebuilt.</b></h2>
+    <div class="stack reveal"><!--ORGANS--></div>
+    <p class="credits reveal">Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</p>
+    <!--BLUEPRINT-->
+  </div>
+</section>
+
+<section class="pad alt" id="adopt">
+  <div class="wrap">
+    <p class="kline reveal">For your lab or your studio</p>
+    <h2 class="claim reveal">Nothing leaves the browser. <b>That is the whole security answer.</b></h2>
+    <!--BROCHURE-->
+    <div class="dl reveal"><!--DOWNLOADS--></div>
+  </div>
+</section>
+
+<section class="pad proof" id="proof">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Every miss</span><br><span class="b">stays on the page.</span></h2>
+    <p class="sub2 reveal"><!--MISSLINE--></p>
+    <!--NOTES-->
   </div>
 </section>
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">MorphoLab</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
-    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+    <div><div class="brand">MorphoLab</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</div></div>
+    <div class="taglist"><span>›</span> It runs on your own machine.<br><span>›</span> Verify or dissolve, shown.</div>
   </div>
 </footer>
-<script type="module">
+<script>
+const DATA = /*DATA*/null;
 /*KERNELS*/
 
 /*APP*/
