@@ -1,0 +1,11 @@
+{
+ "repo": "sjgant80-hub/the-seed",
+ "commit": "38ca90e71e2db3b5307bffff62535648cbbded32",
+ "why": "the axiom floor: exact whole-number arithmetic with no rounding, which every rung of every body is reduced to",
+ "files": {
+  "floor.mjs": {
+   "from": "src/floor.mjs",
+   "sha256": "829a2b52944ecd36917a764446416545e2b117d395940a92db3dc824c552f83b"
+  }
+ }
+}

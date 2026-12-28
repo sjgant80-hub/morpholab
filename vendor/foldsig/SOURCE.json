@@ -1,0 +1,11 @@
+{
+ "repo": "sjgant80-hub/foldsig",
+ "commit": "e4158d1bb0720030b3239373ab52004bf3c0d991",
+ "why": "the generative-recipe format the exported genome IS: canonical form, round trip, content hash, the closing witness, non-masking compose",
+ "files": {
+  "foldsig.mjs": {
+   "from": "foldsig.mjs",
+   "sha256": "c9032e75b86924f1ef925d646fb0d1eaf46cda2c04d8ad2aff592476e362b82a"
+  }
+ }
+}

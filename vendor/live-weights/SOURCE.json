@@ -1,0 +1,19 @@
+{
+ "repo": "sjgant80-hub/live-weights",
+ "commit": "598fdb2bc0f0e114ec49cdb0fae09bc2759fe0f5",
+ "why": "the WebGPU plumbing: the headless-Chrome driver its shader gate runs on, and the gate's own mutant generator",
+ "files": {
+  "browser.mjs": {
+   "from": "test/browser.mjs",
+   "sha256": "9fb93e1ee50022fdd2c3fca11e2aadb2604dfe3630cd033eccfbe5c7ecc6eedc"
+  },
+  "wgsl-gate.mjs": {
+   "from": "scripts/wgsl-gate.mjs",
+   "sha256": "8e08a8c9e663662747661eba5ce2ec9ff2977dd3bf3998c3e98d08dd858af134"
+  },
+  "deep-gate.mjs": {
+   "from": "scripts/deep-gate.mjs",
+   "sha256": "a191c363eeb1175ccec4e48f29af75af9cd90f187c21773a765d731e79bb5c09"
+  }
+ }
+}

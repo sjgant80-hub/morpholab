@@ -1,0 +1,53 @@
+{
+ "repo": "sjgant80-hub/konomi-colony",
+ "commit": "260e7c39f89251fdd857a7cb1fb476e1f7ebc87c",
+ "why": "the colony dice doors (uni, tri) over that hash, and the sealed ruling rules: versus, rule, band, dissociation, with their margin and their share of seeds",
+ "files": {
+  "dice.mjs": {
+   "from": "kernel/dice.mjs",
+   "sha256": "2e319e9a8861fc0c60135856309ef6588d5f7e7dc53261587f7f03cb03bd6e43"
+  },
+  "verdict.mjs": {
+   "from": "kernel/verdict.mjs",
+   "sha256": "e8a892d6dfee8239d7534992071527c6ed9b774b487061df80e872bd0f5044b4"
+  }
+ },
+ "cores": [
+  {
+   "file": "dice-core.mjs",
+   "cutFrom": "dice.mjs",
+   "names": [
+    "int",
+    "uni",
+    "tri"
+   ],
+   "exports": [
+    "uni",
+    "tri"
+   ],
+   "sha256": "090679664a05ce9d373f3c4399082fe3d4a5e20ab6071e38ae5e264720e76839"
+  },
+  {
+   "file": "verdict-core.mjs",
+   "cutFrom": "verdict.mjs",
+   "names": [
+    "num",
+    "list",
+    "MARGIN",
+    "versus",
+    "rule",
+    "band",
+    "dissociation"
+   ],
+   "exports": [
+    "MARGIN",
+    "WINS",
+    "versus",
+    "rule",
+    "band",
+    "dissociation"
+   ],
+   "sha256": "4ba63435f988038da5c384b0ca115dd4bc9f029ba0f49b2c27fc995c0a7500f9"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "repo": "sjgant80-hub/world-engine",
+ "commit": "869d4ef37f064419f2d6b84e8f92a4014007df2b",
+ "why": "the counter-hash dice: one draw per (key, tick, site, stream), identical wherever it is computed",
+ "files": {
+  "planner.mjs": {
+   "from": "src/planner.mjs",
+   "sha256": "7ff37cff579f9f2c61d5c16ba23010986ebc3851441813c75d30b1aff7edb332"
+  }
+ },
+ "cores": [
+  {
+   "file": "dice-core.mjs",
+   "cutFrom": "planner.mjs",
+   "names": [
+    "pcg",
+    "hashU"
+   ],
+   "exports": [
+    "pcg",
+    "hashU"
+   ],
+   "sha256": "19113671a2b8dc1f672d024e11a75de546e097b54d927a531e5436facafed101"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "repo": "sjgant80-hub/mind-law-predicts",
+ "commit": "e2c38a9ed47f1793da466a597911e064d4f511c7",
+ "why": "the mind-law measures file that carries the estate constant 0.6180339887498949: taken from here, never retyped. The file was written in konomi-ultraseed (computer/gep-law.mjs, mutation-gated 23 of 23 there on 2026-12-27) and is published byte for byte in this repository",
+ "files": {
+  "gep-law.mjs": {
+   "from": "vendor/gep/gep-law.mjs",
+   "sha256": "97c39633ad2fb515b710f382ec6a41120c7a91cda9762e3fe5b224cf868b8b86"
+  }
+ }
+}

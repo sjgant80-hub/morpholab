@@ -1,0 +1,11 @@
+{
+ "repo": "sjgant80-hub/fold-coords",
+ "commit": "4513b6ddde39ae6820e7d7705f84a61ae0412e0c",
+ "why": "the one cosine metric two forms are compared with: is the healed body the same form as the body that was cut",
+ "files": {
+  "fold.mjs": {
+   "from": "fold.mjs",
+   "sha256": "fdd5111399d3ce24051ed37c4cc199e8e0d8de9b2e007a9c918893bd7c58479c"
+  }
+ }
+}
