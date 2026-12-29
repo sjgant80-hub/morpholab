@@ -50,6 +50,7 @@ try {
   await pick('size', 'node');
   check('the small tank grows whole', await whole(240000), await state().then((s) => ({ cells: s.cells, tick: s.tick, G: s.G })));
   const grown = await state();
+  await until('document.getElementById("rRungs").textContent === "7 of 7"', 30000, 200);   // the readout is drawn four times a second: it is given time to show the whole body
   const read = await ev('JSON.stringify({ cells: document.getElementById("rCells").textContent, rungs: document.getElementById("rRungs").textContent, product: document.getElementById("rProduct").textContent, pips: document.querySelectorAll("#rPips i.whole").length, healHidden: document.getElementById("rHealRow").hidden })').then(JSON.parse);
   check('the readout: cells, every rung adding up to one, the product at one', read.rungs === '7 of 7' && read.pips === 7 && /^1/.test(read.product) && read.healHidden === true, read);
   await page.shot('out/walk/02-grown.png');
@@ -85,7 +86,9 @@ try {
   await page.drag(vx - 30, vy - 10, vx + 30, vy + 10, 10);
   await page.sleep(200); await ev('ML.act(() => true)'); await ev('ML.act(() => true)');   // the stroke's dabs have all been made
   const painted = await state();
-  check('painting cuts a hole', painted.cuts > pre.cuts && painted.cells < pre.cells, { dabs: painted.cuts - pre.cuts, cells: [pre.cells, painted.cells] });
+  // what the stroke cut is read from what the page says when the brush is lifted: by now the hole may have closed again
+  const strokeCut = Number(((painted.say.match(/([\d,]+) cells cut away/) || [])[1] || '0').replace(/,/g, ''));
+  check('painting cuts a hole', painted.cuts > pre.cuts && strokeCut > 0, { dabs: painted.cuts - pre.cuts, cut: strokeCut, cells: [pre.cells, painted.cells], say: painted.say.slice(0, 70) });
   await click('toolLook');
   const yaw = await ev('ML.tank.eye.yaw');
   await page.drag(vx, vy, vx + 120, vy + 30, 6);
@@ -139,12 +142,16 @@ try {
 
   // 10 · pause, resume, regrow
   await pick('arm', 'law'); await page.sleep(300);
-  await click('pause'); const p1 = await state(); await page.sleep(900); const p2 = await state();
+  await click('pause'); await page.sleep(600);                      // a tick that was under way is finished first
+  const p1 = await state(); await page.sleep(900); const p2 = await state();
   check('Pause stops the tank', p2.tick === p1.tick && (await ev('document.getElementById("pause").textContent')) === 'Resume', { tick: p1.tick });
   await click('pause'); await page.sleep(900);
   check('Resume starts it again', (await state()).tick > p2.tick);
-  await click('again'); await page.sleep(300);
-  check('Regrow starts the same seed again from one cell', (await state()).tick < p2.tick + 30 && (await state()).genome === p2.genome);
+  // Regrow plants a new body from the same genome: the old one is marked, and what is in the tank next is not it
+  const births = await ev('(() => { ML.S.b.walked = true; return ML.S.b.births; })()');
+  await click('again');
+  const fresh = await until('ML.S.b.walked !== true && JSON.stringify({ births: ML.S.b.births, tick: ML.S.b.tick })', 20000, 50).then((x) => (x ? JSON.parse(x) : null));
+  check('Regrow starts the same seed again from one cell', !!fresh && fresh.births < births && (await state()).genome === p2.genome, { before: births, after: fresh });
 
   // 10b · a run of the arm that tracks no survival comes back from its receipt too (every lobe has one size there: the
   //       receipt names the lobe the body was started from)

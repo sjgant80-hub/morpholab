@@ -4128,7 +4128,7 @@ fn readings(@builtin(global_invocation_id) id: vec3<u32>) {
   const T = {
     b: null, kind: 'body', again: null, run: 0, paused: false, quiet: 0, ticks: 0,   // kind: body | disc | replay; again: the run being made again
     until: 0, owed: false, asked: false, changed: false, told: null, spares: [],
-    card: null, engine: 'cpu', adapter: 'CPU kernel', why: 'starting', cardSays: '', selfCheck: null, fieldOn: 'cpu',
+    card: null, engine: 'cpu', adapter: 'CPU kernel', why: 'starting', cardSays: '', selfCheck: null, fieldOn: 'cpu', checking: false,
   };
 
   // ---- one tick ---------------------------------------------------------------------------------------------------------
@@ -4166,7 +4166,7 @@ fn readings(@builtin(global_invocation_id) id: vec3<u32>) {
   // ---- the graphics card: taken on only if it gives the kernel's numbers ------------------------------------------
   async function tryCard() {
     if (typeof FieldGPU === 'undefined' || !self.navigator || !self.navigator.gpu) { T.why = 'CPU kernel: this browser has no WebGPU'; return; }
-    T.why = 'CPU kernel, while the graphics card is held to it';
+    T.why = 'CPU kernel, while the graphics card is held to it'; T.checking = true;
     try {
       const adapter = await self.navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) { T.why = 'CPU kernel: no graphics adapter answered'; return; }
@@ -4185,7 +4185,7 @@ fn readings(@builtin(global_invocation_id) id: vec3<u32>) {
       }
       if (same && bodyDigest(a) === bodyDigest(b)) { T.card = card; T.engine = 'gpu'; T.adapter = name; T.cardSays = `graphics card: ${name} · ${fmt(checks)} numbers checked against the kernel`; T.why = T.cardSays; T.selfCheck = { checks, same: true }; pace.trial = 6; }
       else { card.destroy(); T.why = 'CPU kernel: the graphics card gave a different number, so it was refused'; T.selfCheck = { checks, same: false }; }
-    } catch (e) { T.why = 'CPU kernel: the graphics card could not be started'; }
+    } catch (e) { T.why = 'CPU kernel: the graphics card could not be started'; } finally { T.checking = false; }
   }
 
   // ---- the body goes back to the page, whole ----------------------------------------------------------------------
@@ -4302,6 +4302,9 @@ fn readings(@builtin(global_invocation_id) id: vec3<u32>) {
       if (b !== null && !T.paused && going() && (T.owed || performance.now() < T.until)) { T.owed = false; await one(b); T.ticks += 1; T.changed = true; did = true; }
       const more = did && inbox.length === 0 && performance.now() < T.until;   // another tick fits in this frame: the body is sent after that one
       if (T.asked && T.changed && !more) send();
+      // while the card is being held to the kernel the tank leaves it room after every tick, so the answer comes in
+      // about a second however heavy the ticks are
+      if (did && T.checking) await new Promise((r) => { setTimeout(r, 8); });
       if (!did && inbox.length === 0) await new Promise((r) => { wake = r; });
     }
   })();
@@ -4895,13 +4898,14 @@ const ML = (() => {
     return removed;
   }
   const BRUSH_R2 = 6;
-  // the dabs of a stroke that have not been made yet: they go to the engine together, between two ticks
-  const dabs = [];
+  // the dabs of a stroke that have not been made yet: they go to the engine together, between two ticks. stroke counts
+  // what the stroke under way has cut, for the line that is said when the brush is lifted
+  const dabs = [], stroke = { cells: 0 };
   function dab(site) {
     if (S.mode !== 'body') return 0;
     const b = S.b, G = b.G, x = site % G, y = ((site - x) / G) % G, z = (site - x - G * y) / (G * G);
     dabs.push({ kind: 'ball', x, y, z, r2: BRUSH_R2 });
-    if (dabs.length === 1) act(() => cutAll(dabs.splice(0)));
+    if (dabs.length === 1) act(async () => { const n = await cutAll(dabs.splice(0)); stroke.cells += n; return n; });
     return 1;
   }
 
@@ -4938,7 +4942,7 @@ const ML = (() => {
       if (!drag) return;
       const d = drag; drag = null; line.style.display = 'none';
       if (S.tool === 'cut' && Math.hypot(d.x - d.x0, d.y - d.y0) > 12) act(() => cutAlong(d.x0, d.y0, d.x, d.y));
-      if (S.tool === 'brush' && d.sites.size > 0) act(() => say(`A hole painted through it: ${d.sites.size} dabs. ${S.mode === 'body' && ARMS[S.arm].junctions ? 'Watch it close.' : ''}`));
+      if (S.tool === 'brush' && d.sites.size > 0) act(() => { say(`A hole painted through it: ${d.sites.size} dabs, ${fmt(stroke.cells)} cells cut away. ${S.mode === 'body' && ARMS[S.arm].junctions ? 'Watch it close.' : ''}`); stroke.cells = 0; });
       if (S.tool === 'brush' && d.sites.size === 0 && S.mode !== 'body') say('Painting a hole is for bodies. Grow one, then cut it.');
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

@@ -417,13 +417,14 @@ const ML = (() => {
     return removed;
   }
   const BRUSH_R2 = 6;
-  // the dabs of a stroke that have not been made yet: they go to the engine together, between two ticks
-  const dabs = [];
+  // the dabs of a stroke that have not been made yet: they go to the engine together, between two ticks. stroke counts
+  // what the stroke under way has cut, for the line that is said when the brush is lifted
+  const dabs = [], stroke = { cells: 0 };
   function dab(site) {
     if (S.mode !== 'body') return 0;
     const b = S.b, G = b.G, x = site % G, y = ((site - x) / G) % G, z = (site - x - G * y) / (G * G);
     dabs.push({ kind: 'ball', x, y, z, r2: BRUSH_R2 });
-    if (dabs.length === 1) act(() => cutAll(dabs.splice(0)));
+    if (dabs.length === 1) act(async () => { const n = await cutAll(dabs.splice(0)); stroke.cells += n; return n; });
     return 1;
   }
 
@@ -460,7 +461,7 @@ const ML = (() => {
       if (!drag) return;
       const d = drag; drag = null; line.style.display = 'none';
       if (S.tool === 'cut' && Math.hypot(d.x - d.x0, d.y - d.y0) > 12) act(() => cutAlong(d.x0, d.y0, d.x, d.y));
-      if (S.tool === 'brush' && d.sites.size > 0) act(() => say(`A hole painted through it: ${d.sites.size} dabs. ${S.mode === 'body' && ARMS[S.arm].junctions ? 'Watch it close.' : ''}`));
+      if (S.tool === 'brush' && d.sites.size > 0) act(() => { say(`A hole painted through it: ${d.sites.size} dabs, ${fmt(stroke.cells)} cells cut away. ${S.mode === 'body' && ARMS[S.arm].junctions ? 'Watch it close.' : ''}`); stroke.cells = 0; });
       if (S.tool === 'brush' && d.sites.size === 0 && S.mode !== 'body') say('Painting a hole is for bodies. Grow one, then cut it.');
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

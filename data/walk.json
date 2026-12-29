@@ -1,7 +1,7 @@
 {
  "v": "morpholab-walk/1",
- "when": "2026-12-29T01:35:31.414Z",
- "page": "b2f1a72cf9e5c6d9566228f5af243f52e16dc9effeddf835ed8446b07de43130",
+ "when": "2026-12-29T02:24:38.029Z",
+ "page": "025d000476ee49e339002fd3db957031ceb5f7c3da3c0925982dece9ca337930",
  "url": "the built index.html, served from this folder",
  "adapter": "software adapter",
  "ok": true,
@@ -15,7 +15,7 @@
    "name": "a body is growing from the built-in word before anything is touched",
    "ok": true,
    "got": {
-    "cells": 992,
+    "cells": 824,
     "say": "A body is growing from the word morpholab. Genome 4589bd77a6"
    }
   },
@@ -73,8 +73,8 @@
    "ok": true,
    "got": {
     "before": 1083,
-    "after": 657,
-    "say": "426 cells cut away, 39 per cent of the body. The cells at the wound ar"
+    "after": 655,
+    "say": "519 cells cut away, 48 per cent of the body. The cells at the wound ar"
    }
   },
   {
@@ -85,8 +85,8 @@
    "name": "it heals: the cells come back",
    "ok": true,
    "got": {
-    "cut": 657,
-    "healed": 1174,
+    "cut": 655,
+    "healed": 1131,
     "was": 1083
    }
   },
@@ -94,8 +94,8 @@
    "name": "it heals toward the body it was: the distance falls",
    "ok": true,
    "got": {
-    "justCut": 0.0296,
-    "healed": 0.0156
+    "justCut": 0.0216,
+    "healed": 0.0088
    }
   },
   {
@@ -106,11 +106,13 @@
    "name": "painting cuts a hole",
    "ok": true,
    "got": {
-    "dabs": 7,
+    "dabs": 9,
+    "cut": 299,
     "cells": [
-     1174,
-     1125
-    ]
+     1131,
+     1088
+    ],
+    "say": "A hole painted through it: 9 dabs, 299 cells cut away. Watch it close."
    }
   },
   {
@@ -134,7 +136,7 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.stl",
-    "bytes": 140484
+    "bytes": 129084
    }
   },
   {
@@ -142,7 +144,7 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.receipt.json",
-    "bytes": 2333
+    "bytes": 2513
    }
   },
   {
@@ -156,10 +158,10 @@
      "rungs": 7,
      "lobe": 16
     },
-    "ticks": 711,
-    "cuts": 8,
+    "ticks": 642,
+    "cuts": 10,
     "adapter": "google swiftshader",
-    "body": "b31ad5167826",
+    "body": "22de6e777511",
     "numbers": 9,
     "model": 23
    }
@@ -169,13 +171,13 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.light",
-    "bytes": 967
+    "bytes": 971
    }
   },
   {
    "name": "a dropped replay file is made again from its genome: the same body, site for site",
    "ok": true,
-   "got": "Made again: the same body, site for site. Its digest is b31ad5167826fce6, as the receipt s"
+   "got": "Made again: the same body, site for site. Its digest is 22de6e7775116c3d, as the receipt s"
   },
   {
    "name": "a receipt someone changed is refused, in words",
@@ -223,15 +225,15 @@
    "ok": true,
    "got": {
     "grown": 1070,
-    "rebuilt": 2395,
-    "sameForm": 0.827
+    "rebuilt": 2388,
+    "sameForm": 0.815
    }
   },
   {
    "name": "Pause stops the tank",
    "ok": true,
    "got": {
-    "tick": 17
+    "tick": 74
    }
   },
   {
@@ -240,7 +242,14 @@
   },
   {
    "name": "Regrow starts the same seed again from one cell",
-   "ok": true
+   "ok": true,
+   "got": {
+    "before": 914,
+    "after": {
+     "births": 244,
+     "tick": 10
+    }
+   }
   },
   {
    "name": "a run with no survival tracked is made again from its receipt: the same body",
@@ -250,7 +259,7 @@
     "why": "",
     "same": true,
     "lobe": 16,
-    "ticks": 182
+    "ticks": 178
    }
   },
   {
@@ -303,7 +312,7 @@
    "got": {
     "made": 12,
     "cells": 1517,
-    "reading": "140.4 degrees"
+    "reading": "140.8 degrees"
    }
   },
   {
@@ -340,7 +349,7 @@
    "ok": true,
    "got": {
     "rung": "phone",
-    "cells": 225,
+    "cells": 54,
     "dock": 240,
     "wide": 390
    }
@@ -363,7 +372,7 @@
    "ok": true,
    "got": {
     "ok": true,
-    "ticks": 200,
+    "ticks": 208,
     "cuts": 1,
     "same": true
    }
@@ -375,5 +384,5 @@
   }
  ],
  "errors": [],
- "seconds": 579
+ "seconds": 533
 }

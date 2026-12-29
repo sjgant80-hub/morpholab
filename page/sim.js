@@ -33,7 +33,7 @@
   const T = {
     b: null, kind: 'body', again: null, run: 0, paused: false, quiet: 0, ticks: 0,   // kind: body | disc | replay; again: the run being made again
     until: 0, owed: false, asked: false, changed: false, told: null, spares: [],
-    card: null, engine: 'cpu', adapter: 'CPU kernel', why: 'starting', cardSays: '', selfCheck: null, fieldOn: 'cpu',
+    card: null, engine: 'cpu', adapter: 'CPU kernel', why: 'starting', cardSays: '', selfCheck: null, fieldOn: 'cpu', checking: false,
   };
 
   // ---- one tick ---------------------------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@
   // ---- the graphics card: taken on only if it gives the kernel's numbers ------------------------------------------
   async function tryCard() {
     if (typeof FieldGPU === 'undefined' || !self.navigator || !self.navigator.gpu) { T.why = 'CPU kernel: this browser has no WebGPU'; return; }
-    T.why = 'CPU kernel, while the graphics card is held to it';
+    T.why = 'CPU kernel, while the graphics card is held to it'; T.checking = true;
     try {
       const adapter = await self.navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) { T.why = 'CPU kernel: no graphics adapter answered'; return; }
@@ -90,7 +90,7 @@
       }
       if (same && bodyDigest(a) === bodyDigest(b)) { T.card = card; T.engine = 'gpu'; T.adapter = name; T.cardSays = `graphics card: ${name} · ${fmt(checks)} numbers checked against the kernel`; T.why = T.cardSays; T.selfCheck = { checks, same: true }; pace.trial = 6; }
       else { card.destroy(); T.why = 'CPU kernel: the graphics card gave a different number, so it was refused'; T.selfCheck = { checks, same: false }; }
-    } catch (e) { T.why = 'CPU kernel: the graphics card could not be started'; }
+    } catch (e) { T.why = 'CPU kernel: the graphics card could not be started'; } finally { T.checking = false; }
   }
 
   // ---- the body goes back to the page, whole ----------------------------------------------------------------------
@@ -207,6 +207,9 @@
       if (b !== null && !T.paused && going() && (T.owed || performance.now() < T.until)) { T.owed = false; await one(b); T.ticks += 1; T.changed = true; did = true; }
       const more = did && inbox.length === 0 && performance.now() < T.until;   // another tick fits in this frame: the body is sent after that one
       if (T.asked && T.changed && !more) send();
+      // while the card is being held to the kernel the tank leaves it room after every tick, so the answer comes in
+      // about a second however heavy the ticks are
+      if (did && T.checking) await new Promise((r) => { setTimeout(r, 8); });
       if (!did && inbox.length === 0) await new Promise((r) => { wake = r; });
     }
   })();
