@@ -1,0 +1,68 @@
+{
+ "v": "morpholab-run/1",
+ "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502",
+ "arm": "scrambled",
+ "seed": 9108,
+ "stages": 7,
+ "channels": 127,
+ "file": {
+  "name": "sample-9108.words",
+  "bytes": 91,
+  "sha256": "a92ac73f5ed4d03d83007a5896ee51652a8d3e05b749e28ad9e2a0a7c16d1570"
+ },
+ "genome": "87b59872e0cdb1f7eebd7d915a551c5b",
+ "config": {
+  "G": 64,
+  "rungs": 7,
+  "r1sq": 36,
+  "organisers": 53,
+  "counts": [
+   1,
+   2,
+   3,
+   5,
+   8,
+   13,
+   21
+  ],
+  "growMax": 1200,
+  "healMax": 300,
+  "cutPct": 30,
+  "floorLevel": 4
+ },
+ "cut": {
+  "x": 36,
+  "removed": 1102,
+  "share": 0.2930071789417708,
+  "organisersLeft": 53,
+  "flatLevel": -1
+ },
+ "numbers": {
+  "heal": 0.004456541076477717,
+  "cutDist": 0.019512973485724283,
+  "form": 0.9653672803047415,
+  "grown": 3761,
+  "whole": 1,
+  "growTicks": 168,
+  "exactAtMaturity": 1,
+  "bodyLength": 36,
+  "regrownShare": 1.057168784029038,
+  "healCells": 3824,
+  "healOrganisers": 53,
+  "healWhole": 1,
+  "drift": 8.881784197001252e-16,
+  "failUnder": 0.47358834244080145,
+  "failOver": 0.09584086799276673,
+  "cutUnder": 549,
+  "cutOver": 553,
+  "regrown": 1070,
+  "starved": 0,
+  "respawned": 16,
+  "copied": 0
+ },
+ "digests": {
+  "before": "24d7633f8dd53449d9ed8fe8bbecada58eb59945907d68400c34adb5ee7f2fec",
+  "healed": "9e392d4493056bae8e73b42bcfcdc5d8e783c9f65e7f8985a8bd711d4a247ac1"
+ },
+ "seconds": 243
+}

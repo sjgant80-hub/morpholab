@@ -6,7 +6,7 @@ import { start, step, cutWith } from '../kernel/engine.mjs';
 import { receipt, bodyDigest } from '../kernel/receipt.mjs';
 import { genomeOf, write } from '../kernel/genome.mjs';
 import { bytesOf } from '../kernel/seed.mjs';
-import { MODEL } from '../kernel/params.mjs';
+import { MODEL, ARMS } from '../kernel/params.mjs';
 import { state } from './_tank.mjs';
 
 const sig = genomeOf(bytesOf('morpholab')), genome = write(sig);
@@ -20,6 +20,19 @@ function made(arm, ticks, cuts, tank) {
 }
 const RUN = made('law', 64, [{ tick: 40, ...HALF }, { tick: 50, ...BALL }]);
 const NONE = { done: false, same: false, digest: null, expected: null, tick: 0, ticks: 0 };
+
+test('a run of every arm is made again from its receipt, the arm that tracks no survival among them', () => {
+  for (const arm of Object.keys(ARMS)) {
+    const run = made(arm, 60, [{ tick: 44, ...SHARE }]), v = replay(run.r);
+    assert.equal(v.ok, true, `${arm}: ${v.why}`); assert.equal(v.same, true, `${arm} was made again as another body`);
+    assert.ok(run.b.cells > 40, arm);
+  }
+  // in that arm every lobe has one size, so the root's own lobe is not the lobe the receipt names: the receipt names
+  // what the body was started from, and that is what it is made again from
+  const blind = made('blind', 10, []);
+  assert.equal(blind.b.blind, true); assert.notEqual(blind.b.org[0].r2, TANK.r1sq); assert.equal(blind.r.tank.lobe, TANK.r1sq);
+  assert.equal(open(blind.r).ok, true);
+});
 
 test('a run made again from its receipt ends with the same body, site for site', () => {
   const v = replay(RUN.r);

@@ -1,7 +1,8 @@
 // walk.mjs — THE PAGE, WALKED. Headless Chrome opens the built index.html and does what a stranger does, with a real
 // pointer and real key presses: watches it grow, types a word, drops a file, drags a cut, paints a hole, breaks it on
 // purpose, takes every export, brings a run back from its receipt, grows a chain, grows the disc, opens the codex,
-// and looks at it on a phone. Every step is a check with a number in it; one that fails is printed and the run fails.
+// looks at it on a phone, and opens it once more with no worker to tick it. Every step is a check with a number in
+// it; one that fails is printed and the run fails.
 // Writes data/walk.json and screenshots under out/walk/.
 //   node scripts/walk.mjs [--swiftshader] [--url <page>]      (CI: ML_CHROME_ARGS="--no-sandbox --enable-unsafe-swiftshader")
 //   node scripts/walk.mjs --check                             (CI) the committed record passed, on index.html's bytes
@@ -63,7 +64,7 @@ try {
   await click('toolCut');
   const [vx, vy, vw, vh] = await centre('view');
   await page.drag(vx + vw * 0.02, vy - vh * 0.42, vx + vw * 0.06, vy + vh * 0.42, 14);
-  await page.sleep(400);
+  await page.sleep(200); await ev('ML.act(() => true)');            // every job the hands asked for has been done
   const cut = await state();
   check('a dragged line cuts cells away', cut.cuts === 1 && cut.cells < before.cells - 20 && cut.cells > 20, { before: before.cells, after: cut.cells, say: cut.say.slice(0, 70) });
   check('the readout now measures the distance to the body before the cut', await ev('!document.getElementById("rHealRow").hidden && !document.getElementById("rFormRow").hidden'));
@@ -80,7 +81,7 @@ try {
   await click('toolBrush');
   const pre = await state();
   await page.drag(vx - 30, vy - 10, vx + 30, vy + 10, 10);
-  await page.sleep(500);
+  await page.sleep(200); await ev('ML.act(() => true)'); await ev('ML.act(() => true)');   // the stroke's dabs have all been made
   const painted = await state();
   check('painting cuts a hole', painted.cuts > pre.cuts && painted.cells < pre.cells, { dabs: painted.cuts - pre.cuts, cells: [pre.cells, painted.cells] });
   await click('toolLook');
@@ -143,6 +144,18 @@ try {
   await click('again'); await page.sleep(300);
   check('Regrow starts the same seed again from one cell', (await state()).tick < p2.tick + 30 && (await state()).genome === p2.genome);
 
+  // 10b · a run of the arm that tracks no survival comes back from its receipt too (every lobe has one size there: the
+  //       receipt names the lobe the body was started from)
+  await pick('arm', 'blind');
+  await whole(240000);
+  await ev('ML.act(() => ML.makeCut({ kind: "share", pct: 30 }))');
+  const tb = await ev('ML.S.b.tick');
+  await until(`ML.S.b.tick >= ${tb + 30}`, 120000, 300);
+  await ev('ML.S.paused = true'); await until('!ML.S.mid', 20000, 100); await page.sleep(300);
+  const blindRun = await ev(`(async () => { await ML.fresh(); const c = KN.receipt.check(ML.theReceipt()); if (!c.ok) return JSON.stringify({ ok: false, why: c.why }); const v = KN.replay.replay(c.receipt); return JSON.stringify({ ok: v.ok, why: v.why, same: v.same, lobe: c.receipt.tank.lobe, ticks: c.receipt.ticks }); })()`, 300000).then(JSON.parse);
+  check('a run with no survival tracked is made again from its receipt: the same body', blindRun.ok === true && blindRun.same === true, blindRun);
+  await ev('ML.S.paused = false');
+
   // 11 · the chain mode
   await ev('document.getElementById("chainBox").open = true'); await page.sleep(150);
   await click('seq'); for (const ch of 'NLYIQWLKDGGPSSGRPPPS') await page.key('Key' + ch, ch.toLowerCase(), ch.toLowerCase());
@@ -188,8 +201,26 @@ try {
   check('on a phone the page starts and grows', (await phone.eval('ML.ready.then(() => true)', 180000)) && (await (async () => { for (let i = 0; i < 80; i++) { if (await phone.eval('ML.S.b && ML.S.b.cells > 40')) return true; await phone.sleep(500); } return false; })()), await phone.eval('JSON.stringify({ rung: ML.S.rung, cells: ML.S.b.cells, dock: document.querySelector(".dock").getBoundingClientRect().height, wide: document.documentElement.scrollWidth })').then(JSON.parse));
   check('on a phone nothing spills past the screen', await phone.eval('document.documentElement.scrollWidth <= 392'));
   await phone.shot('out/walk/08-phone.png');
-  errors = [...page.log, ...phone.log].filter((x) => x.kind === 'exception' || x.kind === 'error').map((x) => x.text.slice(0, 240)).filter((t) => !/favicon/.test(t));
+  // 16 · with no worker to tick it (#main in the address) the page ticks the body itself, a piece at a time between
+  //      frames: the same kernels in the same order, so the same body. Held here to the kernel run straight through.
+  const alone = urlArg ? null : await b.page(url + '#main', { width: 1000, height: 700 });
+  if (alone) {
+    await alone.eval('ML.ready.then(() => true)', 180000);
+    await alone.eval(`(() => { const e = document.getElementById('size'); e.value = 'node'; e.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    let grown = false;
+    for (let i = 0; i < 900 && !grown; i++) { grown = await alone.eval('ML.S.mode === "body" && ML.S.rung === "node" && KN.grow.whole(ML.S.b)'); if (!grown) await alone.sleep(400); }
+    const self2 = await alone.eval(`(() => { const S = ML.S, t = KN.device.tankOf('node'), k = KN.engine.start({ arm: S.arm, genome: S.sig, G: t.G, rungs: t.rungs, r1sq: t.r1sq }); let n = 0; while (!KN.grow.whole(k) && n < 3000) { KN.engine.step(k); n++; } return JSON.stringify({ worker: S.b !== null && ML.sim.w !== null, cells: S.b.cells, same: KN.receipt.bodyDigest(k) === KN.receipt.bodyDigest(S.b) }); })()`, 300000).then(JSON.parse);
+    check('with no worker the page ticks the body itself, and grows the kernel\'s body site for site', grown === true && self2.worker === false && self2.same === true, self2);
+    await alone.eval('ML.act(() => ML.makeCut({ kind: "share", pct: 30 }))');
+    const t1 = await alone.eval('ML.S.b.tick');
+    for (let i = 0; i < 600 && (await alone.eval('ML.S.b.tick')) < t1 + 60; i++) await alone.sleep(300);
+    await alone.eval('ML.S.paused = true'); for (let i = 0; i < 100 && (await alone.eval('ML.S.mid')); i++) await alone.sleep(100);
+    const made = await alone.eval(`(() => { const c = KN.receipt.check(ML.theReceipt()); if (!c.ok) return JSON.stringify({ ok: false, why: c.why }); const v = KN.replay.replay(c.receipt); return JSON.stringify({ ok: true, ticks: v.ticks, cuts: c.receipt.cuts.length, same: v.same }); })()`, 300000).then(JSON.parse);
+    check('ticked by the page a piece at a time, a cut body heals into the body the kernel makes from its receipt', made.ok === true && made.cuts === 1 && made.same === true, made);
+  }
+  errors = [...page.log, ...phone.log, ...(alone ? alone.log : [])].filter((x) => x.kind === 'exception' || x.kind === 'error').map((x) => x.text.slice(0, 240)).filter((t) => !/favicon/.test(t));
   check('nothing was thrown and nothing failed to load', errors.length === 0, errors.slice(0, 4));
+  if (alone) await alone.close();
   await phone.close(); await page.close();
 } catch (e) { check('the walk ran to its end', false, String(e && e.stack || e).slice(0, 400)); }
 finally { await b.close(); if (srv) srv.close(); }

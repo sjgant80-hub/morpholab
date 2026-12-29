@@ -26,6 +26,8 @@ export function load() {
   const organs = existsSync('vendor') ? readdirSync('vendor').map((d) => ({ dir: d, src: json(`vendor/${d}/SOURCE.json`) })).filter((o) => o.src) : [];
   return {
     run: json('data/run.json'), trace: json('data/runs/trace-9101.json'), discRuns: [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108].map((s) => json(`data/runs/disc-${s}.json`)).filter(Boolean), discOff: json('data/runs/discOff-9101.json'),
+    // the heal of each laddered arm, seed by seed, with the body's length: the assembled table has no lengths
+    healRuns: Object.fromEntries(['law', 'uniform', 'random'].map((arm) => [arm, [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108].map((s) => json(`data/runs/${arm}-${s}.json`)).filter(Boolean).map((r) => r.numbers)])),
     gates: json('data/gates.json'), parity: json('data/gpu-parity.json'), paritySw: json('data/gpu-parity-software.json'), adapters: json('data/adapters.json'), fps: json('data/fps.json'),
     wgsl: json('data/wgsl-gate.json'), science: json('data/science.json'), walk: json('data/walk.json'), personas: json('data/personas.json'), seal: json('SEAL.json'), structures: json('data/pdb/fast-folders.json'), organs,
   };
@@ -68,6 +70,8 @@ export function facts(R) {
     sealed, run, n, mean, sd, col, rulings, tally, gate, R,
     seal: R.seal ? { at: R.seal.sealed, files: Object.keys(R.seal.files).length, digest: run && run.seal ? run.seal : null } : null,
     heal: { law: mean('law', 'heal'), cut: mean('law', 'cutDist'), form: mean('law', 'form'), grown: mean('law', 'grown'), regrew: mean('law', 'regrownShare') },
+    // the heal distance in cell widths: body lengths times the body's length in cells, seed by seed, on the mean
+    cellsOff: (arm) => { const rs = (R.healRuns && R.healRuns[arm]) || []; return rs.length ? rs.reduce((t, r) => t + r.heal * r.bodyLength, 0) / rs.length : NaN; },
     chain: sealed && run.chain ? run.chain : null,
   };
 }
@@ -160,7 +164,7 @@ const P = (s) => `<p>${s}</p>`;
 
 function receipts(F) {
   const R = F.R, out = [], s = F.sealed;
-  out.push(stat(s ? two(f4(F.heal.cut), f4(F.heal.law)) : '<span class="wait">sealing</span>', 'body lengths from the body before the cut: a third cut away, then healed', s ? 'data/run.json' : '', 'receipt: the sealed run'));
+  out.push(stat(s ? two(f4(F.heal.cut), f4(F.heal.law)) : '<span class="wait">sealing</span>', `body lengths from the body before the cut: 30% cut away, then healed${s && Number.isFinite(F.cellsOff('law')) ? ` to ${F.cellsOff('law').toFixed(2)} of one cell's width` : ''}`, s ? 'data/run.json' : '', 'receipt: the sealed run'));
   out.push(stat(s ? two(f4(F.mean('nojunction', 'cutDist')), f4(F.mean('nojunction', 'heal'))) : '<span class="wait">sealing</span>', 'junctions closed: it grows, and it does not heal', s ? 'data/run.json' : '', 'receipt: the sealed run', s ? 'bad' : ''));
   out.push(stat(s ? `<span class="now">${pct(F.mean('flat', 'regrownShare'))}</span>` : '<span class="wait">sealing</span>', 'of the cut cells regrown with the voltage flat: a body, and the wrong one', s ? 'data/run.json' : '', 'receipt: the sealed run', s ? 'bad' : ''));
   out.push(stat(s ? `<span class="now">${f1(F.mean('disc', 'divergence'))}°</span>` : '<span class="wait">sealing</span>', 'between successive organisers on the flat disc. Douady and Couder: 137.5', s ? 'https://doi.org/10.1103/PhysRevLett.68.2098' : '', 'source: Douady and Couder 1992'));
@@ -169,7 +173,7 @@ function receipts(F) {
   if (F.gate) out.push(stat(`<span class="now">${big(F.gate.killed)}</span><span class="arrow">of</span><span class="now">${big(F.gate.total)}</span>`, `mutants killed across ${F.gate.kernels} kernels, none baselined`, 'data/gates.json', 'receipt: the gate record', F.gate.clean ? '' : 'bad'));
   const p = R.parity || R.paritySw;
   if (p) out.push(stat(`<span class="now">${(p.checks / 1e6).toFixed(1)}M</span>`, `numbers from the graphics card equal to the kernel's, worst gap ${p.worst}`, R.parity ? 'data/gpu-parity.json' : 'data/gpu-parity-software.json', 'receipt: card against kernel'));
-  if (R.fps && R.fps.ladder && R.fps.ladder.length) { const top = R.fps.ladder[0]; out.push(stat(`<span class="now">${Math.round(top.fps)}</span>`, `frames a second with the whole tank of ${big(top.cells)} cells, on ${esc(R.fps.adapter)}`, 'data/fps.json', 'receipt: the frame-rate ladder')); }
+  if (R.fps && R.fps.ladder && R.fps.ladder.length) { const top = R.fps.ladder[0]; out.push(stat(`<span class="now">${Math.round(top.fps)}</span>`, `frames a second while the whole tank of ${big(top.cells)} cells heals, on ${esc(R.fps.adapter)}`, 'data/fps.json', 'receipt: the frame-rate ladder')); }
   if (F.chain) out.push(stat(`<span class="now">${f1(F.chain.numbers.ladder)} Å</span>`, 'from twelve real structures, on the mean. The chain mode is not a structure predictor', 'data/run.json', 'receipt: the sealed run'));
   return out.join('');
 }
@@ -185,7 +189,7 @@ function armsTable(F) {
   if (!F.sealed) return '';
   const ids = ['law', 'uniform', 'random', 'blind', 'nojunction', 'flat', 'blueprint', 'scrambled', 'channels63', 'channels255'];
   const rows = ids.map((id) => `<tr${id === 'nojunction' || id === 'flat' ? ' class="red"' : ''}><td>${esc(cap(NAMES[id]))}</td><td>${esc(ARMS[id] ? ARMS[id].removes : 'nothing; the field has ' + id.replace('channels', '') + ' channels')}</td><td class="n">${f4(F.mean(id, 'heal'))} ± ${f4(F.sd(id, 'heal'))}</td><td class="n">${f4(F.mean(id, 'cutDist'))}</td><td class="n">${f2(F.mean(id, 'form'))}</td><td class="n">${big(F.mean(id, 'grown'))}</td><td class="n">${F.col(id, 'whole').filter((x) => x === 1).length} of ${F.n}</td><td class="n">${pct(F.mean(id, 'regrownShare'))}</td></tr>`).join('');
-  return fold('honest reveal', `Every arm, every number: ${F.n} seeds each`, `<div class="scroll"><table class="t"><thead><tr><th>Arm</th><th>What is taken out</th><th>Heal distance, body lengths</th><th>Just cut</th><th>Same form</th><th>Cells grown</th><th>Grew whole</th><th>Cut cells back</th></tr></thead><tbody>${rows}</tbody></table></div>${P('Heal distance is the Chamfer distance from the healed body to the body before the cut, over that body\'s length. 0 is the same body. The stored blueprint is handed the answer and scores 0.')}<p><button id="rejudge" type="button" class="btn ghost">Judge the sealed table again, here</button> <span id="rejudgeOut"></span></p>`);
+  return fold('honest reveal', `Every arm, every number: ${F.n} seeds each`, `<div class="scroll"><table class="t"><thead><tr><th>Arm</th><th>What is taken out</th><th>Heal distance, body lengths</th><th>Just cut</th><th>Same form</th><th>Cells grown</th><th>Grew whole</th><th>Cut cells back</th></tr></thead><tbody>${rows}</tbody></table></div>${P('Heal distance, in plain words: for every cell of one body, how far away the nearest cell of the other body is; the average of that, taken both ways, divided by the longest side of the uncut body. It is the Chamfer distance. 0 is the same body, cell for cell. The stored blueprint is handed the answer and scores 0. <a class="src" href="data/run.json">receipt: the sealed run ↗</a>')}<p><button id="rejudge" type="button" class="btn ghost">Judge the sealed table again, here</button> <span id="rejudgeOut"></span></p>`);
 }
 
 export const ORGAN_SAYS = {
@@ -200,7 +204,7 @@ function organs(F) {
 }
 function blueprint(F) {
   const g = F.gate, rows = g ? g.rows.map((r) => `<tr${r.clean ? '' : ' class="red"'}><td class="n">${esc(r.file.replace('kernel/', '').replace('.mjs', ''))}</td><td>${esc(KERNEL_SAYS[r.file.replace('kernel/', '').replace('.mjs', '')] || '')}</td><td class="n">${r.killed} of ${r.total}</td></tr>`).join('') : '';
-  return fold('reveal', 'How it is built, kernel by kernel', `${P('Every rule of the tank is a pure kernel with its own tests. The page inlines those files byte for byte: the code the gate mutates is the code your browser runs. The graphics card takes only the field\'s substeps, and only after it has matched the kernel on every number.')}${g ? `<div class="scroll"><table class="t"><thead><tr><th>Kernel</th><th>What it is</th><th>Mutants killed</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}`);
+  return fold('reveal', 'How it is built, kernel by kernel', `${P('Every rule of the tank is a pure kernel with its own tests. The page inlines those files byte for byte: the code the gate mutates is the code your browser runs. The graphics card takes only the field\'s substeps, and only after it has matched the kernel on every number.')}${P('The mutation gate, in plain words: a mutant is a kernel with one small change, a greater-than made greater-or-equal, a plus made a minus. The tests are run against it. If they still pass, the tests were not watching that line. Every mutant in the table was caught.')}${P('The ticking is done beside the page, by a worker made of the same kernel text. It holds the body and sends it back whole after its ticks; the page draws, measures and exports its own copy. So the picture never waits for a tick. Where a worker cannot be made the page ticks the body itself, a piece at a time between frames, and the walk holds that path to the kernel too.')}${g ? `<div class="scroll"><table class="t"><thead><tr><th>Kernel</th><th>What it is</th><th>Mutants killed</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}`);
 }
 export const KERNEL_SAYS = {
   phi: 'the two constants and exact arithmetic on them', mseq: 'the 127 channels: one shift-register code an organiser', ladder: 'the three ladders: golden, even, random', params: 'every model number, and the eight arms', body: 'the body: cells, junctions, the field\'s places',
@@ -214,57 +218,75 @@ export const HOW_STEPS = [
   '<b>2 · One cell.</b> The root organiser is planted in the middle of the tank. It owns a lobe: the cells within its radius.',
   '<b>3 · Lobes fill.</b> A cell divides into an empty neighbouring site if that site is inside its organiser\'s lobe. The genome decides how each level\'s lobe is drawn out.',
   '<b>4 · Organisers speak.</b> Each organiser adds its signal on the chips of its own code, one of 127. The signal spreads through junctions and leaks. A cell reads any organiser\'s loudness exactly, because the codes do not overlap.',
-  '<b>5 · Children are induced.</b> An organiser with a finished lobe raises its next child at the skin cell that hears the least of everyone else. A ripe organiser has two children, a young one has one: 1, 2, 3, 5, 8, 13, 21.',
-  '<b>6 · The ledger.</b> Each level multiplies density by 1.618 and survival by 0.618. The page checks the product against one on every tick.',
-  '<b>7 · The cut.</b> Cells die. A cell that lost a junction fires, and the firing spreads one junction a tick.',
-  '<b>8 · The heal.</b> A woken cell divides into an empty neighbour. The new cell takes its place from its parent\'s place plus one step, and its level from the voltage it is born into. A lobe with no organiser crowns the cell at its centre.',
-  '<b>9 · The floor.</b> A woken cell that cannot hear its own lobe above the floor dies. Deep levels carry the least signal, so they fail first.',
+  '<b>5 · The voltage.</b> Every cell holds a voltage. It settles toward the resting value of its own level and spreads through the junctions, so across the body it draws a map: the deeper the level, the lower the voltage.',
+  '<b>6 · Children are induced.</b> An organiser with a finished lobe raises its next child at the skin cell that hears the least of everyone else. A ripe organiser has two children, a young one has one: 1, 2, 3, 5, 8, 13, 21.',
+  '<b>7 · The ledger.</b> Each level multiplies density by 1.618 and survival by 0.618. The page checks the product against one on every tick.',
+  '<b>8 · The cut.</b> Cells are taken away, cleanly: nothing is left damaged. A cell that lost a junction fires, and the firing spreads one junction a tick.',
+  '<b>9 · The heal.</b> A woken cell divides into an empty neighbour. The new cell takes its place from its parent\'s place plus one step, and its level from the voltage it is born into. A lobe with no organiser crowns the cell at its centre.',
+  '<b>10 · The floor.</b> A woken cell that cannot hear its own lobe above the floor dies. Deep levels carry the least signal, so they fail first.',
 ];
 function how() { return fold('reveal', 'Step by step: what happens in the tank', HOW_STEPS.map(P).join('')); }
 
 /** brochureItems() → the brochure, section by section: [heading, paragraphs]. The page folds each behind a click; the
  *  brochure paper sets them out in full. */
-export function brochureItems() {
+export function brochureItems(F) {
+  const runs = F && F.R && F.R.healRuns && F.R.healRuns.law ? F.R.healRuns.law : [], long = runs.length ? Math.round(runs.reduce((t, r) => t + r.bodyLength, 0) / runs.length) : 0;
   const tanks = TANKS.map((t) => `${t.title.toLowerCase()}: ${t.G} sites a side`).join('; ');
+  // the slowest frame rate on the ladder, growing or healing, at any tank
+  const ladder = F && F.R && F.R.fps && Array.isArray(F.R.fps.ladder) ? F.R.fps.ladder : [], slow = ladder.length ? Math.floor(Math.min(...ladder.map((l) => Math.min(l.fps, Number.isFinite(l.fpsGrowing) ? l.fpsGrowing : l.fps)))) : 0;
   const items = [
     ['What it does', ['It grows a three-dimensional body from any file, lets you cut it, and measures how it heals. Every run can be exported as a genome, an STL and a receipt, and made again byte for byte on another machine.', 'It also grows a protein sequence as a chain on the same ladder and reports its distance from a real structure.']],
-    ['For a developmental biologist', ['A bench for regeneration rules you can break on purpose: close the junctions, flatten the voltage, change the ladder. Each ablation is one menu choice and the readout says what it did, in body lengths.', 'The sealed experiment is the template: predictions first, eight arms, eight seeds, every miss printed.']],
-    ['For a materials or structures engineer', ['Self-repairing lattices as a design space. The body is a voxel structure that rebuilds a missing third from local rules; the STL goes to a printer or a solver.', 'A genome is a few hundred bytes. A design is shared as a genome and regrown exactly, not as a mesh.']],
-    ['For a maker', ['Drop a song or a photo, grow its body, print it. One millimetre a cell by default. The same file always grows the same body.']],
-    ['For a teacher', ['Regeneration, positional information, phyllotaxis and the folding problem in one screen a class can touch. Nothing to install and nothing to sign up for. It runs offline after the first visit.']],
-    ['For whoever signs it off', ['No account, no licence server, no seat count, no upload. It is one HTML file under the MIT licence. Your IT team can read it, host it and pin it.']],
+    ['For a developmental biologist', ['A bench for regeneration rules you can break on purpose: close the junctions, flatten the voltage, change the ladder. Each ablation is one menu choice and the readout says what it did, in body lengths.', 'The sealed experiment is the template: predictions first, eight arms, eight seeds, every miss printed.', 'The rules are taken from the literature cited under the proof: cells joined in networks by gap junctions and a voltage pattern that carries position (Levin 2014), regrown cells taking the positional values that are missing (French, Bryant and Bryant 1976), and a new organiser rising where the others are felt least (Douady and Couder 1992).', 'Every number of the model is written into the receipt of each run, with the genome and every cut. A run is cited by its receipt and made again from it.']],
+    ['For a materials or structures engineer', ['Self-repairing lattices as a design space. The body is a voxel structure that rebuilds a missing 30% from local rules; the STL goes to a printer or a solver.', 'A genome is a few hundred bytes. A design is shared as a genome and regrown exactly, not as a mesh. To reproduce one: press Genome, send the file, drop it on any tank.', 'The STL is in millimetres, one a cell. It is the body\'s skin and it closes: the volume it encloses is exactly the cells\' own.']],
+    ['For a maker', ['Drop a song or a photo, grow its body, press STL, print it. The same file always grows the same body.', `One millimetre a cell${long ? `: at the whole tank a body is about ${long} cells long, so about ${long} millimetres` : ''}. Scale it in your slicer.`]],
+    ['For a teacher', ['Regeneration, positional information, phyllotaxis and the folding problem in one screen a class can touch. Nothing to install and nothing to sign up for. It runs offline after the first visit.', 'A lesson in five moves, forty minutes. One: each pupil types their own name and watches it grow. Two: predict what a cut will do, then drag a cut across it. Three: choose no junctions and cut again; it cannot heal. Four: choose flat voltage; it heals into the wrong body. Five: choose the flat disc and read the angle it settles on.', 'What a class takes from it: a body can rebuild itself from local rules with no plan stored; take one rule away and one ability goes; the angle between leaves comes from spacing alone.', 'Nothing a pupil drops in leaves their own laptop. There is nothing to consent to and nothing to delete afterwards.']],
+    ['For whoever signs it off', ['No account, no licence server, no seat count, no upload. It is one HTML file under the MIT licence. Your IT team can read it, host it and pin it.', 'There are no users and no sessions. Every browser tab is its own tank, and nothing is shared between two of them.', 'A new build is a new index.html, published in the public repository. The copy your browser keeps is swapped for it on the next visit; a copy you host yourself stays as it is until you replace it.']],
     ['What it replaces', ['A cloud account, an upload step, a queue and a GPU bill for work that fits in a browser tab. A simulation seat that only one person can open. A result nobody can re-run.']],
-    ['Security and data protection', ['Your file is read by your browser and never leaves it. The page makes no network request after it has loaded: there is no server to breach, no log, no cookie, no analytics.', 'For a data-protection assessment the answer is short: no personal data is collected, stored or sent.']],
-    ['Deployment', ['Open the page, or copy index.html to any web server or shared drive. A service worker keeps it working offline.', `It picks a tank for the device: ${esc(tanks)}. The field runs on the graphics card when there is one and it matches the kernel, and on the CPU kernel when not. The numbers are the same.`]],
-    ['Support and ownership', ['Built by Kar and supplied by AI Native Solutions. The code is yours to keep under the MIT licence: fork it, audit it, change it. Questions go to AI Native Solutions through the site linked in the footer.']],
+    ['Security and data protection', ['Your file is read by your browser and never leaves it. The page makes no network request after it has loaded: there is no server to breach, no log, no cookie, no analytics.', 'For a data-protection assessment the answer is short: no personal data is collected, stored or sent.', 'A file you drop is held in the memory of that tab while it is open, and is gone when it closes. Nothing is sent, so there is nothing in transit to encrypt; nothing is kept between visits but the page itself, which the browser keeps so that it works offline.']],
+    ['Deployment', ['Open the page, or copy index.html to any web server or shared drive. A service worker keeps it working offline.', `It picks a tank for the device: ${esc(tanks)}. The field runs on the graphics card when there is one and it matches the kernel, and on the CPU kernel when not. The numbers are the same.`, `It needs a current browser that draws with WebGL2. A graphics card that speaks WebGPU makes the field faster and is not needed. It was walked in Chrome, on a laptop and at the size of a phone.${slow ? ` On that laptop's built-in graphics it draws ${slow} frames a second or more at every tank size, growing and healing: the ladder is under the proof.` : ''}`]],
+    ['Support and ownership', ['Built by Kar and supplied by AI Native Solutions. The code is yours to keep under the MIT licence: fork it, audit it, change it. Questions go to AI Native Solutions through the site linked in the footer.', 'Support and service levels are agreed per deployment, in each deployment\'s agreement. The software keeps running without us: it is one file, and it is yours.', 'The work it credits is used on a stated basis. Gary W. Floyd\'s papers (Lumiea Systems Research Division — ThunderStruck Service LLC) are published as Open Defensive Prior Art under Creative Commons. The Konomi architecture is used with Thomas Frumkin\'s permission.']],
     ['Risks, answered straight', ['It is a lattice model, and it says so. It reproduces in kind what the cited papers report; it does not simulate an organism.', 'The chain mode is not a structure predictor. Its mean error against twelve real structures is on this page.', 'Every prediction that missed is listed below with its cause.']],
     ['The case for the board', ['A regeneration bench, a generative-design tool and a teaching instrument that cost nothing to run, hold no data, and prove their own numbers. The proof is public: a sealed pre-registration, a mutation gate, and a receipt on every run.']],
   ];  return items;
 }
-function brochure() { return brochureItems().map(([h, ps]) => fold('reveal', esc(h), ps.map(P).join(''))).join(''); }
+function brochure(F) { return brochureItems(F).map(([h, ps]) => fold('reveal', esc(h), ps.map(P).join(''))).join(''); }
 
 export function reds(F) {
   const out = [];
-  for (const r of F.tally.missed) out.push([`Ruling ${r.n} came out ${r.ruling}; ${r.predicted} was predicted.`, r.says, CAUSES[r.id] || ['The sealed numbers went against the design\'s prediction.', 'The next round changes the substrate this ruling tests.']]);
+  for (const r of F.tally.missed) { const c = CAUSES[r.id] || ['The sealed numbers went against the design\'s prediction.', 'The next round changes the substrate this ruling tests.']; out.push([`Ruling ${r.n} came out ${r.ruling}; ${r.predicted} was predicted.`, r.says, typeof c === 'function' ? c(F) : c]); }
   if (F.gate && !F.gate.clean) out.push(['The mutation gate is not clean.', `${F.gate.killed} of ${F.gate.total} mutants killed.`, ['Some kernels still have survivors.', 'Each is killed by a test or rewritten out before the next seal.']]);
   return out;
 }
 const CAUSES = {
-  'heal-vs-uniform-rungs': ['Healing here is carried by the junction signalling, which every arm with junctions shares. The golden spacing adds many small, quiet lobes at the deep levels, and those are the ones that fail.', 'Round 2 changes the topology: lobes at the deep levels share a relay so their signal survives, then the same contest is sealed again.'],
-  'heal-vs-random-rungs': ['The same cause as ruling 1: the heal comes from the junctions, and the golden ladder\'s deepest lobes are the weakest.', 'Round 2: the relay for deep levels, then the same contest on fresh seeds.'],
-  'floor-predicts-failure': ['Too few cells sit under the floor on these seeds for the two classes to separate.', 'Round 2 seals the floor per level, not as one cut-off.'],
-  'golden-angle': ['The dish settles off the band on these seeds.', 'Round 2 lengthens the hold and seals the step it is held at.'],
-  'same-on-every-adapter': ['An adapter did not start, or a body differed.', 'Round 2 re-runs the three-way comparison on a second machine.'],
+  'heal-vs-uniform-rungs': (F) => [`The heal uses two rules and neither reads the ladder: a new cell takes its place from its neighbour and its level from the voltage. So every arm with junctions heals alike, and almost exactly: the rung law ends ${F.cellsOff('law').toFixed(2)} of one cell's width from the old body on the mean, even rungs ${F.cellsOff('uniform').toFixed(2)}, random rungs ${F.cellsOff('random').toFixed(2)}. The measure has no room left to tell them apart. The golden ladder's own property, shares that nest exactly (an organiser's share is the sum of its children's), was tracked and never used to steer the heal.`, 'Round 2 changes the topology of healing: a parent compares what it hears from below with its own share and re-induces until the two are equal. Only a ladder whose shares nest can do that. The cut is made harder until the measure has room (half the body, then 70%, then a second cut after the first heal), and rulings 1 and 2 are sealed again on fresh seeds.'],
+  'heal-vs-random-rungs': ['The same cause as ruling 1: nothing in the regrowth rule reads the spacing of the rungs, and every arm with junctions heals to within a fraction of one cell.', 'The same fix as ruling 1: healing by the nesting of the shares and harder cuts, then a fresh seal.'],
+  'floor-predicts-failure': ['The cells under the floor did not fail often enough more than the cells over it on these seeds.', 'Round 2 seals the floor level by level, not as one cut-off.'],
+  'golden-angle': ['The dish settled outside the band on these seeds.', 'Round 2 lengthens the hold and seals the step it is held at.'],
+  'same-on-every-adapter': ['One of the three engines gave another body, or did not start.', 'Round 2 runs the three-way comparison on a second machine and names the tick at which the bodies part.'],
+  'no-junctions-pattern': ['Closing the junctions did not give the pattern that was predicted on these seeds.', 'Round 2 measures the dose: junctions closed for a share of the cells.'],
+  'flat-voltage-pattern': ['Flattening the voltage did not give the pattern that was predicted on these seeds.', 'Round 2 measures the dose: the gradient flattened by degrees.'],
+  'heal-vs-no-junctions': ['A body with no junctions healed as closely as one with them on these seeds.', 'Round 2 measures healing against the number of junctions left open.'],
+  'heal-vs-stored-blueprint': ['Local signalling healed closer than the copy, against the prediction.', 'Round 2 checks the copy\'s restore rule, which should be exact.'],
+  'channels-127': ['The 127-channel field healed closer than both others, against the prediction.', 'Round 2 seals more channel counts to see whether it is a trend.'],
+  'product-conserved': ['The tracked product left the bar on some tick.', 'Round 2 names the tick and the organiser, and carries the product in exact arithmetic.'],
+  'distinct-genomes': ['Two files of the test set were given one genome.', 'Round 2 reads more of the hash into the folds.'],
+  'scrambled-differs': ['The shuffled twin grew a body too like the original.', 'Round 2 reads more of the hash into the shape of the lobes.'],
 };
 
 export const LIMITS = [
     'It is a lattice model in whole numbers. It reproduces in kind what the papers below report. It does not simulate any organism.',
+    'A cell is one site of a lattice: alive or not, an organiser or not. There are no cell types, and any cell can divide.',
     'The heal is measured on the outline: where cells are, not which cell is which.',
     'To measure the heal, the readout keeps the outline the body had before its first cut. No kernel is handed that copy, except in the stored-blueprint arm, where handing it over is the test.',
     'The sealed numbers come from the CPU kernel at 64 sites a side. The graphics card is held to it value for value and by ruling 8.',
     'The arms are matched on volume, not on organiser count: the golden ladder has 53 organisers and the even ladder 77.',
     'The chain mode is the oldest honest model of folding there is, a two-letter lattice chain. It is not a structure predictor.',
     'Eight seeds. Every ruling says how many of the eight went its way.',
+    'A cell is told two things across a junction: its place, counted in steps from its organiser, and the voltage. The design asked for the voltage to be the only map. Voltage alone gives a cell its level and no place in three dimensions, so the place is handed on at birth, as positional values are in a regenerating limb. Flatten the voltage and the body heals into the wrong form: ruling 6.',
+    'Ruling 12 counts only the cells the cut took, against one floor.',
+    'The flat disc is the dish of Douady and Couder: organisers are carried outward and each new one rises where the others are quietest. Its seeds are not independent, and ruling 13 says how many distinct runs they gave.',
+    '63 and 255 channels grow different bodies from the same file. Ruling 10 compares the arms on the mean. The count sets how many organisers a cell can tell apart; it does not change how closely the body heals.',
+    'The shader gate ran on the software adapter. The card-against-kernel battery ran on the hardware adapter and the software one.',
   ];
 
 function notes(F) {
@@ -277,7 +299,7 @@ function notes(F) {
     const none = R.science.figures.filter((f) => !f.found);
     s.push(fold('honest reveal', `The science: ${R.science.figures.length} figures, each checked against its source on ${esc(String(R.science.checked).slice(0, 10))}`, `<div class="scroll"><table class="t"><thead><tr><th>What the source says</th><th>Source</th><th>Checked in</th></tr></thead><tbody>${rows}</tbody></table></div>${P(`A script looked for each figure's own words in the record of its source that day (scripts/science.mjs). ${none.length ? `${none.length} could not be found in any index and are marked: ${none.map((f) => esc(f.cite)).join('; ')}.` : 'Every one was found.'}`)}${P('Two citations in common use were corrected against the record: Okabe 2015 is Scientific Reports 5:15358, and Swinton and colleagues counted 657 sunflowers.')}`));
   }
-  if (R.fps && R.fps.ladder) s.push(fold('honest reveal', 'The frame-rate ladder, and what else was running', `<div class="scroll"><table class="t"><thead><tr><th>Tank</th><th>Cells</th><th>Frames a second, drawn</th><th>Ticks a second, card finished</th><th>Ticks a second, whole loop</th></tr></thead><tbody>${R.fps.ladder.map((l) => `<tr><td>${esc(l.tank)}</td><td class="n">${big(l.cells)}</td><td class="n">${f1(l.fps)}</td><td class="n">${f1(l.gpuTicks)}</td><td class="n">${f1(l.loopTicks)}</td></tr>`).join('')}</tbody></table></div>${P(`Measured on ${esc(R.fps.adapter)}, ${esc(String(R.fps.when).slice(0, 10))}. ${esc(R.fps.machine)}`)}`));
+  if (R.fps && R.fps.ladder) s.push(fold('honest reveal', 'The frame-rate ladder, and what else was running', `<div class="scroll"><table class="t"><thead><tr><th>Tank</th><th>Cells</th><th>Frames a second, growing</th><th>Frames a second, healing</th><th>Ticks a second, card finished</th><th>Ticks a second, CPU kernel</th><th>Ticks a second, whole loop</th></tr></thead><tbody>${R.fps.ladder.map((l) => `<tr><td>${esc(l.tank)}</td><td class="n">${f1(l.fpsGrowing)}</td><td class="n">${big(l.cells)}</td><td class="n">${f1(l.fps)}</td><td class="n">${f1(l.gpuTicks)}</td><td class="n">${f1(l.kernelTicks)}</td><td class="n">${f1(l.loopTicks)}</td></tr>`).join('')}</tbody></table></div>${P(`Measured on ${esc(R.fps.adapter)}, ${esc(String(R.fps.when).slice(0, 10))}, with the ticking done by ${esc(R.fps.ticking || 'the page itself')}. ${esc(R.fps.machine)}`)}${P('Card finished: ticks back to back, each waited for until the card\'s numbers are back in the body. Whole loop: what the tank holds while it heals, the cells\' rules and the copy back to the page included.')}`));
   if (R.wgsl) s.push(fold('honest reveal', `The shader gate: ${R.wgsl.killed} of ${R.wgsl.total} shader mutants caught`, P(`The field step for the graphics card is put through its own mutation gate: each mutant of the shader is run against the kernel and must be noticed. ${R.wgsl.survivors && R.wgsl.survivors.length ? `${R.wgsl.survivors.length} were not, and each is written down with its reason: ${R.wgsl.survivors.map((x) => esc(x.reason || x.why || '')).join(' ')}` : 'Every one was.'}`)));
   if (R.personas) s.push(fold('honest reveal', `Walked cold by ${R.personas.walkers.length} buyers: every gap they found, and what was done`, R.personas.walkers.map((w) => P(`<b>${esc(w.who)}.</b> ${esc(w.found)} <b>Done:</b> ${esc(w.done)}`)).join('')));
   return s.join('');
@@ -292,10 +314,10 @@ export function sections(F) {
   const faces = s ? F.rulings.map((r) => ({ n: r.n, name: (PLAN.find((p) => p[0] === r.n) || [0, cap(r.asks)])[1], says: `${r.ruling}${r.asPredicted ? ', as predicted' : ', predicted ' + r.predicted}. ${r.says}`.replace(/<[^>]+>/g, ''), state: r.asPredicted ? 1 : 3 })) : PLAN.map((p) => ({ n: p[0], name: p[1], says: `Predicted ${p[2]}. Sealing now.`, state: 2 }));
   const marks = {
     FACET: s ? `${F.tally.asPredicted} of ${F.tally.total} rulings as predicted · ${F.tally.missed.length} not, kept in red · point at a face` : 'Sealing now · the gold faces are the thirteen rulings',
-    HEADLINE: s ? `A third cut away, and it grows back to <b>${f4(F.heal.law)} body lengths</b> from the body it was. <b>No shape is stored.</b>` : `The sealed run is being made. <b>Nothing is claimed until it is.</b> ${WAIT}`,
+    HEADLINE: s ? `30% cut away, and it grows back to <b>${f4(F.heal.law)} body lengths</b> from the body it was. <b>No shape is stored for it to grow toward.</b>` : `The sealed run is being made. <b>Nothing is claimed until it is.</b> ${WAIT}`,
     RECEIPTS: receipts(F),
     TALLY: s ? `<b>${F.tally.asPredicted} of ${F.tally.total}</b> came out as predicted. ${F.tally.missed.length ? `The ${F.tally.missed.length} that did not are in red.` : ''}` : `Predicted first, <b>then measured.</b>`,
-    RULINGS: rulingRows(F), ARMS: armsTable(F), FIGURES: figures(F), HOW: how(), ORGANS: organs(F), BLUEPRINT: blueprint(F), BROCHURE: brochure(),
+    RULINGS: rulingRows(F), ARMS: armsTable(F), FIGURES: figures(F), HOW: how(), ORGANS: organs(F), BLUEPRINT: blueprint(F), BROCHURE: brochure(F),
     DOWNLOADS: downloads.map((d) => `<a class="btn ghost" href="${esc(d.href)}"${/\.(pdf|md|json)$/.test(d.href) ? ' download' : ''}>${esc(d.label)}</a>`).join(''),
     MISSLINE: s ? (F.tally.missed.length ? `${F.tally.missed.length} of the thirteen predictions missed. Each has a named cause and the next round's fix, one click down.` : 'All thirteen went as predicted. The limits are one click down.') : 'The run is sealing. The limits are one click down, and so will every miss be.',
     NOTES: notes(F),

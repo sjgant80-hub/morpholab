@@ -3,12 +3,16 @@
 # MorphoLab
 
 A living tank where structure grows itself, and heals when you cut it. Drop a file in: a body grows from its bytes,
-cell by cell. Cut a piece out and it grows back from local signalling alone. No shape is stored anywhere. Export the
+cell by cell. Cut a piece out and it grows back from local signalling alone. No shape is stored for it to grow toward. Export the
 genome, an STL, the receipt. It runs on your own graphics card and nothing leaves your browser.
 
 | | |
 | --- | --- |
-| **sealing now** | the sealed run: each number appears here when it lands, pass or fail |
+| **0.0188 → 0.0033** | body lengths from the body before the cut: 30% cut away, then healed (8 sealed seeds) |
+| **0.0160** | with every junction closed: it grows, and it does not heal |
+| **347%** | of the cut cells regrown with the voltage flat: a body, and the wrong one |
+| **138.3°** | between successive organisers on the flat disc; Douady and Couder report 137.5 |
+| **11 of 13** | sealed rulings as predicted; the 2 that missed are on the page, in red |
 | **863 of 863** | mutants killed across 25 kernels, none baselined |
 
 ```

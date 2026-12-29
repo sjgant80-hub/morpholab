@@ -1,0 +1,196 @@
+{
+ "v": "morpholab-adapters/1",
+ "adapters": {
+  "hardware": "intel gen-12lp",
+  "software": "google swiftshader (software)"
+ },
+ "files": [
+  {
+   "seed": 9101,
+   "cpu": {
+    "genome": "1146eabf5514a4410cdbb5d09ef68ec2",
+    "before": "a36e633ad61fc0043f205f2e7025d8c6e0e4a5db6e392160d39adbc791f3b1b3",
+    "healed": "0d82cf4317860e09371f3ce971fc73a744f11fcb466a385425386fd97e950e4e",
+    "cells": 3407,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "1146eabf5514a4410cdbb5d09ef68ec2",
+    "before": "a36e633ad61fc0043f205f2e7025d8c6e0e4a5db6e392160d39adbc791f3b1b3",
+    "healed": "0d82cf4317860e09371f3ce971fc73a744f11fcb466a385425386fd97e950e4e",
+    "cells": 3407
+   },
+   "software": {
+    "genome": "1146eabf5514a4410cdbb5d09ef68ec2",
+    "before": "a36e633ad61fc0043f205f2e7025d8c6e0e4a5db6e392160d39adbc791f3b1b3",
+    "healed": "0d82cf4317860e09371f3ce971fc73a744f11fcb466a385425386fd97e950e4e",
+    "cells": 3407
+   },
+   "agree": true
+  },
+  {
+   "seed": 9102,
+   "cpu": {
+    "genome": "a479c94c1453dd197c28a4efe4e7a149",
+    "before": "227353d04fce4f4fc5b23f7e30bb157ed1c832049b43ab5ac8bc2eaab1f6e276",
+    "healed": "0cfd2242747c4ddb5d6c2efd32fa0a4fdaf90af7d9d935dcc0a2bd83426d9c1c",
+    "cells": 3473,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "a479c94c1453dd197c28a4efe4e7a149",
+    "before": "227353d04fce4f4fc5b23f7e30bb157ed1c832049b43ab5ac8bc2eaab1f6e276",
+    "healed": "0cfd2242747c4ddb5d6c2efd32fa0a4fdaf90af7d9d935dcc0a2bd83426d9c1c",
+    "cells": 3473
+   },
+   "software": {
+    "genome": "a479c94c1453dd197c28a4efe4e7a149",
+    "before": "227353d04fce4f4fc5b23f7e30bb157ed1c832049b43ab5ac8bc2eaab1f6e276",
+    "healed": "0cfd2242747c4ddb5d6c2efd32fa0a4fdaf90af7d9d935dcc0a2bd83426d9c1c",
+    "cells": 3473
+   },
+   "agree": true
+  },
+  {
+   "seed": 9103,
+   "cpu": {
+    "genome": "a7eaa6ce6d54c2efb1a663328e94b806",
+    "before": "02dbaf70cd98ef0061affc15a7f934814a17533b86e77a572cc0b80e69354642",
+    "healed": "9908b34247e370a6055041a4212623b1831bbdb4f3b55e3dfb4e6d90e8507d2d",
+    "cells": 3551,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "a7eaa6ce6d54c2efb1a663328e94b806",
+    "before": "02dbaf70cd98ef0061affc15a7f934814a17533b86e77a572cc0b80e69354642",
+    "healed": "9908b34247e370a6055041a4212623b1831bbdb4f3b55e3dfb4e6d90e8507d2d",
+    "cells": 3551
+   },
+   "software": {
+    "genome": "a7eaa6ce6d54c2efb1a663328e94b806",
+    "before": "02dbaf70cd98ef0061affc15a7f934814a17533b86e77a572cc0b80e69354642",
+    "healed": "9908b34247e370a6055041a4212623b1831bbdb4f3b55e3dfb4e6d90e8507d2d",
+    "cells": 3551
+   },
+   "agree": true
+  },
+  {
+   "seed": 9104,
+   "cpu": {
+    "genome": "0f9d97b03d8b34f79a40dba60217d08d",
+    "before": "99937a132a6dd51158e4a8f667a7448257a4049a13f7a30ab9017d8cbd829a75",
+    "healed": "6a66d8d5af18e071b4614598704a9d556930a5b0e608e543687378d6f7baa5d8",
+    "cells": 3292,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "0f9d97b03d8b34f79a40dba60217d08d",
+    "before": "99937a132a6dd51158e4a8f667a7448257a4049a13f7a30ab9017d8cbd829a75",
+    "healed": "6a66d8d5af18e071b4614598704a9d556930a5b0e608e543687378d6f7baa5d8",
+    "cells": 3292
+   },
+   "software": {
+    "genome": "0f9d97b03d8b34f79a40dba60217d08d",
+    "before": "99937a132a6dd51158e4a8f667a7448257a4049a13f7a30ab9017d8cbd829a75",
+    "healed": "6a66d8d5af18e071b4614598704a9d556930a5b0e608e543687378d6f7baa5d8",
+    "cells": 3292
+   },
+   "agree": true
+  },
+  {
+   "seed": 9105,
+   "cpu": {
+    "genome": "38e3dc4621b6ba4540ec48bacf8de253",
+    "before": "bca0b69a4086d09eb38a84975b57e32bff14a1477d776685293a505b2307429f",
+    "healed": "e388283621ab0f7fbd7f10cf1475752567db3c3238f0548ecb63157be16ad692",
+    "cells": 3299,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "38e3dc4621b6ba4540ec48bacf8de253",
+    "before": "bca0b69a4086d09eb38a84975b57e32bff14a1477d776685293a505b2307429f",
+    "healed": "e388283621ab0f7fbd7f10cf1475752567db3c3238f0548ecb63157be16ad692",
+    "cells": 3299
+   },
+   "software": {
+    "genome": "38e3dc4621b6ba4540ec48bacf8de253",
+    "before": "bca0b69a4086d09eb38a84975b57e32bff14a1477d776685293a505b2307429f",
+    "healed": "e388283621ab0f7fbd7f10cf1475752567db3c3238f0548ecb63157be16ad692",
+    "cells": 3299
+   },
+   "agree": true
+  },
+  {
+   "seed": 9106,
+   "cpu": {
+    "genome": "0d62995c2ab4842f01b7a5c04daa41a0",
+    "before": "ecb9cb6e152f0553cae7efad9d814e7da93d1cf126e9c1c51baddc4b58511c9a",
+    "healed": "34a4260c49194f9cb2b19918e621ffa5f82592a6f9465bda6f75bac9dfa327e6",
+    "cells": 3545,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "0d62995c2ab4842f01b7a5c04daa41a0",
+    "before": "ecb9cb6e152f0553cae7efad9d814e7da93d1cf126e9c1c51baddc4b58511c9a",
+    "healed": "34a4260c49194f9cb2b19918e621ffa5f82592a6f9465bda6f75bac9dfa327e6",
+    "cells": 3545
+   },
+   "software": {
+    "genome": "0d62995c2ab4842f01b7a5c04daa41a0",
+    "before": "ecb9cb6e152f0553cae7efad9d814e7da93d1cf126e9c1c51baddc4b58511c9a",
+    "healed": "34a4260c49194f9cb2b19918e621ffa5f82592a6f9465bda6f75bac9dfa327e6",
+    "cells": 3545
+   },
+   "agree": true
+  },
+  {
+   "seed": 9107,
+   "cpu": {
+    "genome": "733ec8dd475f98a9f5f31fac618cf791",
+    "before": "1a563f3549e6505212ba5353199fa6a332f59ab0a75f0741ef83635a938bb44b",
+    "healed": "78c861d2ca3edeecdfd9dd10529c5b5ff7b2af45b273ec6a3cdabdac1d020382",
+    "cells": 3613,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "733ec8dd475f98a9f5f31fac618cf791",
+    "before": "1a563f3549e6505212ba5353199fa6a332f59ab0a75f0741ef83635a938bb44b",
+    "healed": "78c861d2ca3edeecdfd9dd10529c5b5ff7b2af45b273ec6a3cdabdac1d020382",
+    "cells": 3613
+   },
+   "software": {
+    "genome": "733ec8dd475f98a9f5f31fac618cf791",
+    "before": "1a563f3549e6505212ba5353199fa6a332f59ab0a75f0741ef83635a938bb44b",
+    "healed": "78c861d2ca3edeecdfd9dd10529c5b5ff7b2af45b273ec6a3cdabdac1d020382",
+    "cells": 3613
+   },
+   "agree": true
+  },
+  {
+   "seed": 9108,
+   "cpu": {
+    "genome": "628494ec3f0a47e194cc0a81bab2d234",
+    "before": "a3dfd37bfbcd41c7b6a2bbfaa6bbc2e131feb7a4abb5b2be237bddfee31a9126",
+    "healed": "19f756afaeb58260a56f873aaaf042b1c3df802c341e40812aa30751a0ae47cc",
+    "cells": 3304,
+    "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502"
+   },
+   "hardware": {
+    "genome": "628494ec3f0a47e194cc0a81bab2d234",
+    "before": "a3dfd37bfbcd41c7b6a2bbfaa6bbc2e131feb7a4abb5b2be237bddfee31a9126",
+    "healed": "19f756afaeb58260a56f873aaaf042b1c3df802c341e40812aa30751a0ae47cc",
+    "cells": 3304
+   },
+   "software": {
+    "genome": "628494ec3f0a47e194cc0a81bab2d234",
+    "before": "a3dfd37bfbcd41c7b6a2bbfaa6bbc2e131feb7a4abb5b2be237bddfee31a9126",
+    "healed": "19f756afaeb58260a56f873aaaf042b1c3df802c341e40812aa30751a0ae47cc",
+    "cells": 3304
+   },
+   "agree": true
+  }
+ ],
+ "agree": 8,
+ "whole": true,
+ "when": "2026-12-28T21:27:41.317Z"
+}

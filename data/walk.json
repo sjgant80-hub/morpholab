@@ -1,7 +1,7 @@
 {
  "v": "morpholab-walk/1",
- "when": "2026-12-28T20:47:56.110Z",
- "page": "264a8e2a60e2a4d362f1cf407cfbe7b89cf033a6db5e34d6c5c43e323c388977",
+ "when": "2026-12-29T00:03:34.352Z",
+ "page": "e35490d311ac23b568f71352fc857573f9cc2956ebcbb074c35772300a57e27e",
  "url": "the built index.html, served from this folder",
  "adapter": "software adapter",
  "ok": true,
@@ -15,7 +15,7 @@
    "name": "a body is growing from the built-in word before anything is touched",
    "ok": true,
    "got": {
-    "cells": 2128,
+    "cells": 3683,
     "say": "A body is growing from the word morpholab. Genome 4589bd77a6"
    }
   },
@@ -41,7 +41,7 @@
    "ok": true,
    "got": {
     "cells": 1170,
-    "tick": 139,
+    "tick": 144,
     "G": 40
    }
   },
@@ -73,8 +73,8 @@
    "ok": true,
    "got": {
     "before": 1083,
-    "after": 743,
-    "say": "434 cells cut away, 40 per cent of the body. The cells at the wound ar"
+    "after": 863,
+    "say": "235 cells cut away, 22 per cent of the body. The cells at the wound ar"
    }
   },
   {
@@ -85,8 +85,8 @@
    "name": "it heals: the cells come back",
    "ok": true,
    "got": {
-    "cut": 743,
-    "healed": 1127,
+    "cut": 863,
+    "healed": 1085,
     "was": 1083
    }
   },
@@ -94,8 +94,8 @@
    "name": "it heals toward the body it was: the distance falls",
    "ok": true,
    "got": {
-    "justCut": 0.0169,
-    "healed": 0.0049
+    "justCut": 0.014,
+    "healed": 0
    }
   },
   {
@@ -106,10 +106,10 @@
    "name": "painting cuts a hole",
    "ok": true,
    "got": {
-    "dabs": 9,
+    "dabs": 5,
     "cells": [
-     1127,
-     1076
+     1085,
+     1026
     ]
    }
   },
@@ -134,7 +134,7 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.stl",
-    "bytes": 129684
+    "bytes": 120484
    }
   },
   {
@@ -142,7 +142,7 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.receipt.json",
-    "bytes": 2514
+    "bytes": 2152
    }
   },
   {
@@ -156,10 +156,10 @@
      "rungs": 7,
      "lobe": 16
     },
-    "ticks": 666,
-    "cuts": 10,
+    "ticks": 600,
+    "cuts": 6,
     "adapter": "google swiftshader",
-    "body": "e0658f01eb70",
+    "body": "0707f5ef7d1b",
     "numbers": 9,
     "model": 23
    }
@@ -169,13 +169,13 @@
    "ok": true,
    "got": {
     "name": "morpholab-1ba16a6a649d.light",
-    "bytes": 859
+    "bytes": 951
    }
   },
   {
    "name": "a dropped replay file is made again from its genome: the same body, site for site",
    "ok": true,
-   "got": "Made again: the same body, site for site. Its digest is e0658f01eb704682, as the receipt s"
+   "got": "Made again: the same body, site for site. Its digest is 0707f5ef7d1ba101, as the receipt s"
   },
   {
    "name": "a receipt someone changed is refused, in words",
@@ -231,7 +231,7 @@
    "name": "Pause stops the tank",
    "ok": true,
    "got": {
-    "tick": 15
+    "tick": 21
    }
   },
   {
@@ -241,6 +241,17 @@
   {
    "name": "Regrow starts the same seed again from one cell",
    "ok": true
+  },
+  {
+   "name": "a run with no survival tracked is made again from its receipt: the same body",
+   "ok": true,
+   "got": {
+    "ok": true,
+    "why": "",
+    "same": true,
+    "lobe": 16,
+    "ticks": 177
+   }
   },
   {
    "name": "a typed sequence grows as a chain",
@@ -292,7 +303,7 @@
    "got": {
     "made": 12,
     "cells": 1517,
-    "reading": "140.8 degrees"
+    "reading": "140.4 degrees"
    }
   },
   {
@@ -312,7 +323,7 @@
    "ok": true,
    "got": {
     "crystal": true,
-    "stats": 7,
+    "stats": 9,
     "rows": 13,
     "credits": 3,
     "dsi": 3,
@@ -329,7 +340,7 @@
    "ok": true,
    "got": {
     "rung": "phone",
-    "cells": 1466,
+    "cells": 1141,
     "dock": 240,
     "wide": 390
    }
@@ -339,11 +350,30 @@
    "ok": true
   },
   {
+   "name": "with no worker the page ticks the body itself, and grows the kernel's body site for site",
+   "ok": true,
+   "got": {
+    "worker": false,
+    "cells": 1170,
+    "same": true
+   }
+  },
+  {
+   "name": "ticked by the page a piece at a time, a cut body heals into the body the kernel makes from its receipt",
+   "ok": true,
+   "got": {
+    "ok": true,
+    "ticks": 206,
+    "cuts": 1,
+    "same": true
+   }
+  },
+  {
    "name": "nothing was thrown and nothing failed to load",
    "ok": true,
    "got": []
   }
  ],
  "errors": [],
- "seconds": 353
+ "seconds": 394
 }

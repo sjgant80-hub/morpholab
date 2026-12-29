@@ -7,7 +7,7 @@
 //   verdict(run)   { done, same, digest, expected, tick, ticks }
 //   replay(r)      open, every tick, verdict: { ok, why, done, same, digest, expected, tick, ticks }
 // Pure given the receipt; nothing throws.
-import { start, step, cutWith } from './engine.mjs';
+import { start, step, cutWith, levels } from './engine.mjs';
 import { read as readGenome } from './genome.mjs';
 import { bodyDigest } from './receipt.mjs';
 import { stagesOf } from './mseq.mjs';
@@ -44,7 +44,9 @@ export function open(r) {
   if (b.G !== t.sites) return no('the receipt names a tank this build does not make');
   if (b.C !== t.channels) return no('the receipt names a field this build does not carry');
   if (b.tree.rungs !== t.rungs) return no('the receipt names a ladder this build does not climb');
-  if (b.org[0].r2 !== t.lobe) return no('the receipt names a root lobe this build does not grow');
+  // the lobe the receipt names must be one the ladder grows as it is. It is asked of the ladder and not of the body:
+  // a body that tracks no survival gives every lobe one size, so its root's own lobe is not the lobe it was started from
+  if (levels(b.tree, t.lobe, false)[0] !== t.lobe) return no('the receipt names a root lobe this build does not grow');
   const cuts = (Array.isArray(r.cuts) ? r.cuts : []).filter((c) => c instanceof Object && int(c.tick));
   const run = { b, cuts, ticks: r.ticks, expected: typeof r.body === 'string' ? r.body : null, next: 0 };
   cutsDue(run);

@@ -1,5 +1,6 @@
 // make-page.mjs — BUILD THE PAGE. One index.html: the gated kernels, byte for byte, each in its own scope (the code the
-// witness gate mutates IS the code the page runs), the field step for the graphics card, the renderer, the tank's hands,
+// witness gate mutates IS the code the page runs), the field step for the graphics card, the text of the worker that
+// ticks the tank beside the page (made of those same kernels), the renderer, the tank's hands,
 // and the record baked in from the files the runs wrote (src/claims.mjs). Nothing on the page is typed here by hand.
 // (The method is konomi-colony's scripts/make-page.mjs.)
 //   node scripts/make-page.mjs            write index.html, sw.js, manifest.webmanifest
@@ -21,7 +22,10 @@ export const MODULES = [
   ['wire', 'kernel/wire.mjs'], ['device', 'kernel/device.mjs'], ['replay', 'kernel/replay.mjs'], ['kabsch', 'kernel/kabsch.mjs'], ['pdb', 'kernel/pdb.mjs'], ['chain', 'kernel/chain.mjs'], ['disc', 'kernel/disc.mjs'],
   ['crystal', 'vendor/house/crystal.js'], ['house', 'vendor/house/house.js'],
 ];
-export const APP = ['page/field-gpu.js', 'page/tank.js', 'page/app.js'];
+// the card's field step goes beside the kernels (the page and the worker both run it); the worker's own text is carried
+// as text; the renderer and the tank's hands are the page's alone
+export const CARD = 'page/field-gpu.js', SIM = 'page/sim.js';
+export const APP = ['page/tank.js', 'page/app.js'];
 const FONTS = ['fraunces/files/fraunces-latin-full-italic.woff2', 'fraunces/files/fraunces-latin-full-normal.woff2', 'hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'];
 const LF = (s) => s.split('\r\n').join('\n');
 const read = (f) => LF(readFileSync(f, 'utf8'));
@@ -52,10 +56,11 @@ export async function build() {
   put('/*HOUSE_CSS*/', read('vendor/house/house.css').trim()); put('/*PAGE_CSS*/', read('page/style.css').trim());
   for (const [mark, text] of Object.entries(S.marks)) put(`<!--${mark}-->`, text);
   put('/*DATA*/null', JSON.stringify(S.record).replace(/</g, '\\u003c'));
-  const script = kernels.join('\n') + '\n' + app;
+  const card = `// ---- ${CARD} ----\n${read(CARD).trim()}`, simText = read(SIM).trim();
+  const script = kernels.join('\n') + '\n' + card + '\n' + simText + '\n' + app;
   for (const bad of ['</script', '<!--']) if (script.includes(bad)) throw new Error(`the script holds ${bad}, which would end it early`);
-  put('/*KERNELS*/', kernels.join('\n')); put('/*APP*/', app);
-  if (/<!--[A-Z_]+-->|\/\*[A-Z_]+\*\//.test(html.slice(0, html.indexOf('<script>')))) throw new Error('a marker of the template was left unfilled');
+  put('/*KERNELS*/', kernels.join('\n')); put('/*CARD*/', card); put('/*SIM*/', simText); put('/*APP*/', app);
+  if (/<!--[A-Z_]+-->|\/\*[A-Z_]+\*\//.test(html.slice(0, html.indexOf('<script')))) throw new Error('a marker of the template was left unfilled');
   // the offline shell: the page and its faces are cached on the first visit, under the hash of the page, so a new
   // build replaces the old; the downloads are cached when first asked for
   const shell = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', ...FONTS.map((f) => `vendor/fonts/${f}`)];

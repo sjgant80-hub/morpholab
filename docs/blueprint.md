@@ -2,11 +2,12 @@
 
 **How it is built, organ by organ, and how to check every part of it yourself.**
 
-MorphoLab · round 1 · sealed 2026-12-28 · live at https://sjgant80-hub.github.io/morpholab/ · code at https://github.com/sjgant80-hub/morpholab
+MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at https://sjgant80-hub.github.io/morpholab/ · code at https://github.com/sjgant80-hub/morpholab
 
 ## One file
 
 - The page is a single `index.html`. Every kernel is inlined in it byte for byte, each in its own scope: the code the mutation gate mutates is the code your browser runs.
+- The ticking is done beside the page, by a worker made of that same kernel text (`page/sim.js`). It holds the body and sends it back whole after its ticks; the page draws, measures and exports its own copy, so the picture never waits for a tick. The heal distance is measured by a second worker. Where a worker cannot be made the page ticks the body itself, a piece at a time between frames: the walk holds both paths to the kernel, site for site.
 - A service worker caches the page and its typefaces on the first visit. After that it runs with no network.
 - The page asks the network for nothing. There is no server.
 

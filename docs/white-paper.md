@@ -2,11 +2,15 @@
 
 **A living tank where structure grows itself from a file and heals when it is cut. What was built, what a sealed run measured, and every prediction that missed.**
 
-MorphoLab · round 1 · sealed 2026-12-28 · live at https://sjgant80-hub.github.io/morpholab/ · code at https://github.com/sjgant80-hub/morpholab
+MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at https://sjgant80-hub.github.io/morpholab/ · code at https://github.com/sjgant80-hub/morpholab
 
 ## The result
 
-- The sealed run is being made. Nothing is claimed until it lands.
+- **The heal.** 30% of the body is cut away. Just cut, it is 0.0188 body lengths from the body it was. After 300 ticks it is **0.0033**. No shape is stored for it to grow toward.
+- **Junctions carry it.** With every gap junction closed the body still grows (3,330 cells) and does not heal: 0.0160 body lengths, where it was cut.
+- **Voltage is the map.** With the voltage flattened at the cut, 347% of the cut cells come back, as another body: 0.0252 body lengths away.
+- **The golden angle, untold.** On a flat disc the same growth rule settles at 138.3 degrees between successive organisers. Douady and Couder report 137.5.
+- **The tally.** 11 of 13 rulings came out as predicted; 2 did not. Every miss is below with its cause.
 
 ## What it is
 
@@ -22,41 +26,51 @@ MorphoLab · round 1 · sealed 2026-12-28 · live at https://sjgant80-hub.github
 - **2 · One cell.** The root organiser is planted in the middle of the tank. It owns a lobe: the cells within its radius.
 - **3 · Lobes fill.** A cell divides into an empty neighbouring site if that site is inside its organiser's lobe. The genome decides how each level's lobe is drawn out.
 - **4 · Organisers speak.** Each organiser adds its signal on the chips of its own code, one of 127. The signal spreads through junctions and leaks. A cell reads any organiser's loudness exactly, because the codes do not overlap.
-- **5 · Children are induced.** An organiser with a finished lobe raises its next child at the skin cell that hears the least of everyone else. A ripe organiser has two children, a young one has one: 1, 2, 3, 5, 8, 13, 21.
-- **6 · The ledger.** Each level multiplies density by 1.618 and survival by 0.618. The page checks the product against one on every tick.
-- **7 · The cut.** Cells die. A cell that lost a junction fires, and the firing spreads one junction a tick.
-- **8 · The heal.** A woken cell divides into an empty neighbour. The new cell takes its place from its parent's place plus one step, and its level from the voltage it is born into. A lobe with no organiser crowns the cell at its centre.
-- **9 · The floor.** A woken cell that cannot hear its own lobe above the floor dies. Deep levels carry the least signal, so they fail first.
+- **5 · The voltage.** Every cell holds a voltage. It settles toward the resting value of its own level and spreads through the junctions, so across the body it draws a map: the deeper the level, the lower the voltage.
+- **6 · Children are induced.** An organiser with a finished lobe raises its next child at the skin cell that hears the least of everyone else. A ripe organiser has two children, a young one has one: 1, 2, 3, 5, 8, 13, 21.
+- **7 · The ledger.** Each level multiplies density by 1.618 and survival by 0.618. The page checks the product against one on every tick.
+- **8 · The cut.** Cells are taken away, cleanly: nothing is left damaged. A cell that lost a junction fires, and the firing spreads one junction a tick.
+- **9 · The heal.** A woken cell divides into an empty neighbour. The new cell takes its place from its parent's place plus one step, and its level from the voltage it is born into. A lobe with no organiser crowns the cell at its centre.
+- **10 · The floor.** A woken cell that cannot hear its own lobe above the floor dies. Deep levels carry the least signal, so they fail first.
 
 ## The sealed experiment
 
-- Pre-registered in one file, [PREREG.md](../PREREG.md): predictions, arms, seeds, bounds, stopping rule. sealed 2026-12-28.
+- Pre-registered in one file, [PREREG.md](../PREREG.md): predictions, arms, seeds, bounds, stopping rule. sealed 2026-12-28, digest `7ae04e1b40d1c002`.
 - Seeds 9101 to 9108, eight of them, never run before the seal. Tank 64 sites a side, 1200 ticks to grow, a 30 per cent cut, 300 ticks to heal.
 - A contest is MEASURED only when the mean is better by 1.25 times **and** it is better in 6 of 8 seeds. Otherwise VOID. An arm that grew no whole body leaves its contest UNMEASURABLE.
 
-| # | Question | Predicted |
-| --- | --- | --- |
-| 1 | Does the rung law heal closer than even rungs? | MEASURED |
-| 2 | Does it heal closer than random rungs? | MEASURED |
-| 3 | Does it heal closer than a body with no junctions? | MEASURED |
-| 4 | Does closing the junctions break healing and spare growth? | HELD |
-| 5 | Does it heal closer than a build that kept a copy of the answer? | VOID |
-| 6 | Does flattening the voltage rebuild the wrong form, not no form? | HELD |
-| 7 | Does density times survival stay at one on every tick? | MET |
-| 8 | Is it byte for byte the same on every adapter? | MET |
-| 9 | Does every file get a genome of its own? | MET |
-| 10 | Do 127 channels heal closer than 63, and than 255? | VOID |
-| 11 | Do scrambled bytes grow a different body? | MET |
-| 12 | Does tracked survival predict which cells fail? | MEASURED |
-| 13 | Does the golden angle come out on a flat disc, untold? | MET |
-
-_The sealed run is being made: each ruling is filled in when it lands, pass or fail._
+| # | Question | Predicted | Ruling | What the numbers were |
+| --- | --- | --- | --- | --- |
+| 1 | does the golden spacing of the rungs heal closer than even spacing | MEASURED | **VOID** (missed) | The rung law 0.0033 body lengths, even rungs 0.0034: ×1.04, closer in 3 of 8 seeds. |
+| 2 | does the golden spacing heal closer than random spacing | MEASURED | **VOID** (missed) | The rung law 0.0033 body lengths, random rungs 0.0041: ×1.25, closer in 4 of 8 seeds. |
+| 3 | does a body with junctions heal closer than one with none | MEASURED | **MEASURED** | The rung law 0.0033 body lengths, no junctions 0.0160: ×4.90, closer in 8 of 8 seeds. |
+| 4 | does closing the junctions break healing and spare growth | HELD | **HELD** | Healing broke: 0.0160 against 0.0033 (×4.90, 8 of 8 seeds). Growth spared: 3,330 cells, whole in 8 of 8. |
+| 5 | does local signalling heal closer than a build that kept a copy of the answer | VOID | **VOID** | The rung law 0.0033 body lengths, the stored blueprint 0.0000: ×0.00, closer in 0 of 8 seeds. |
+| 6 | does flattening the voltage rebuild the wrong form, rather than no form | HELD | **HELD** | Wrong form: 0.0252 against 0.0033 (×7.70, 8 of 8 seeds). A form was rebuilt: 347% of the cut cells back. |
+| 7 | does density x survival stay at one, on every tick of every arm | MET | **MET** | Worst gap from 1: 8.9 × 10⁻¹⁶, over 80 runs. The bar is 10⁻¹². |
+| 8 | is the genome and the body byte-identical on the graphics card, on the software adapter and on the CPU kernel | MET | **MET** | 8 of 8 files: the same genome and body on all three. |
+| 9 | does every file of the test set get a genome of its own | MET | **MET** | 512 genomes from 512 files. |
+| 10 | does a 127-channel field heal closer than 63, and than 255 | VOID | **VOID** | The rung law 0.0033; 63 channels 0.0033 (×1.00, 3 of 8 seeds); 255 channels 0.0039 (×1.19, 4 of 8 seeds). |
+| 11 | do the same bytes in a shuffled order grow a measurably different body | MET | **MET** | The shuffled twin's body is 0.1443 body lengths away. The bar is 0.01. |
+| 12 | do the cells under the survival floor fail more often than the cells over it | MEASURED | **MEASURED** | Of the cut cells, 26% under the floor stayed missing and 2% over it: ×15.5, in 7 of 8 seeds. |
+| 13 | does the angle between successive organisers on the flat disc settle at the golden angle, 137.5 degrees | MET | **MET** | 138.3 degrees; the band is 134.5 to 140.5. Junctions closed: 98.2. 4 distinct runs in 8 seeds. |
 
 ### Every arm
 
-_The arms are measured in the sealed run._
+| Arm | What is taken out | Heal distance, body lengths | Just cut | Same form | Cells grown | Grew whole | Cut cells back |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| the rung law | nothing | 0.0033 ± 0.0023 | 0.0188 | 0.98 | 3,436 | 8 of 8 | 114% |
+| even rungs | the golden spacing | 0.0034 ± 0.0021 | 0.0186 | 0.98 | 3,447 | 8 of 8 | 116% |
+| random rungs | the golden spacing | 0.0041 ± 0.0032 | 0.0190 | 0.98 | 3,413 | 8 of 8 | 111% |
+| no survival | the tracked survival | 0.0053 ± 0.0030 | 0.0170 | 0.96 | 3,434 | 8 of 8 | 113% |
+| no junctions | cell-to-cell signalling | 0.0160 ± 0.0056 | 0.0160 | 0.90 | 3,330 | 8 of 8 | 0% |
+| flat voltage | the voltage gradient | 0.0252 ± 0.0114 | 0.0188 | 0.84 | 3,436 | 8 of 8 | 347% |
+| the stored blueprint | nothing, and it is handed the answer | 0.0000 ± 0.0000 | 0.0188 | 1.00 | 3,436 | 8 of 8 | 100% |
+| a scrambled seed | the file's order | 0.0027 ± 0.0018 | 0.0173 | 0.98 | 3,548 | 8 of 8 | 114% |
+| 63 channels | nothing; the field has 63 channels | 0.0033 ± 0.0027 | 0.0205 | 0.98 | 3,387 | 8 of 8 | 110% |
+| 255 channels | nothing; the field has 255 channels | 0.0039 ± 0.0041 | 0.0193 | 0.97 | 3,589 | 8 of 8 | 110% |
 
-Heal distance is the Chamfer distance from the healed body to the body before the cut, over that body's length. 0 is the same body. The stored blueprint is handed the answer.
+Heal distance, in plain words: for every cell of one body, how far away the nearest cell of the other body is; the average of that, taken both ways, divided by the longest side of the uncut body. It is the Chamfer distance. 0 is the same body, cell for cell. The stored blueprint is handed the answer.
 
 ## The chain mode
 
@@ -64,31 +78,56 @@ Heal distance is the Chamfer distance from the healed body to the body before th
 - Levinthal's point is that a chain has more shapes than could ever be tried. The ladder makes the search discrete and bounded: a chain of 35 residues tries about 3,800 shapes of about 10²².
 - **It is not a structure predictor.** Against twelve real structures from the Protein Data Bank its error is:
 
-_Measured in the sealed run._
+| Protein | Residues | The ladder's chain, angstroms | Sequence hidden | Random walks |
+| --- | --- | --- | --- | --- |
+| chignolin (5AWL) | 10 | 3.35 | 3.35 | 5.15 |
+| Trp-cage (2JOF) | 20 | 5.61 | 5.75 | 6.81 |
+| BBA (1FME) | 28 | 7.65 | 8.19 | 7.54 |
+| villin headpiece (2F4K) | 33 | 7.66 | 7.56 | 8.09 |
+| WW domain (1E0L) | 37 | 8.45 | 9.56 | 11.83 |
+| NTL9 (2HBA) | 52 | 8.44 | 8.90 | 10.33 |
+| BBL (2WXC) | 47 | 8.54 | 7.97 | 11.43 |
+| protein B (1PRB) | 53 | 10.48 | 10.02 | 9.93 |
+| homeodomain (2P6J) | 52 | 9.64 | 9.19 | 11.12 |
+| protein G (1PGA) | 56 | 9.52 | 10.18 | 12.96 |
+| alpha3D (2A3D) | 73 | 10.08 | 12.31 | 15.24 |
+| lambda repressor (1LMB) | 87 | 9.84 | 12.24 | 13.23 |
+| **mean of 12** | | **8.27** | **8.77** | **10.30** |
 
 - What it offers beside the cloud predictors is sovereignty: it runs on your own machine and your sequence goes nowhere.
 
 ## Every miss, with its cause and the next round's fix
 
-- The sealed run is being made.
+- **Ruling 1 came out VOID; MEASURED was predicted.** The rung law 0.0033 body lengths, even rungs 0.0034: ×1.04, closer in 3 of 8 seeds.
+  - Cause: The heal uses two rules and neither reads the ladder: a new cell takes its place from its neighbour and its level from the voltage. So every arm with junctions heals alike, and almost exactly: the rung law ends 0.10 of one cell's width from the old body on the mean, even rungs 0.10, random rungs 0.12. The measure has no room left to tell them apart. The golden ladder's own property, shares that nest exactly (an organiser's share is the sum of its children's), was tracked and never used to steer the heal.
+  - Next round: Round 2 changes the topology of healing: a parent compares what it hears from below with its own share and re-induces until the two are equal. Only a ladder whose shares nest can do that. The cut is made harder until the measure has room (half the body, then 70%, then a second cut after the first heal), and rulings 1 and 2 are sealed again on fresh seeds.
+- **Ruling 2 came out VOID; MEASURED was predicted.** The rung law 0.0033 body lengths, random rungs 0.0041: ×1.25, closer in 4 of 8 seeds.
+  - Cause: The same cause as ruling 1: nothing in the regrowth rule reads the spacing of the rungs, and every arm with junctions heals to within a fraction of one cell.
+  - Next round: The same fix as ruling 1: healing by the nesting of the shares and harder cuts, then a fresh seal.
 
 ## Where it stops
 
 - It is a lattice model in whole numbers. It reproduces in kind what the papers below report. It does not simulate any organism.
+- A cell is one site of a lattice: alive or not, an organiser or not. There are no cell types, and any cell can divide.
 - The heal is measured on the outline: where cells are, not which cell is which.
 - To measure the heal, the readout keeps the outline the body had before its first cut. No kernel is handed that copy, except in the stored-blueprint arm, where handing it over is the test.
 - The sealed numbers come from the CPU kernel at 64 sites a side. The graphics card is held to it value for value and by ruling 8.
 - The arms are matched on volume, not on organiser count: the golden ladder has 53 organisers and the even ladder 77.
 - The chain mode is the oldest honest model of folding there is, a two-letter lattice chain. It is not a structure predictor.
 - Eight seeds. Every ruling says how many of the eight went its way.
+- A cell is told two things across a junction: its place, counted in steps from its organiser, and the voltage. The design asked for the voltage to be the only map. Voltage alone gives a cell its level and no place in three dimensions, so the place is handed on at birth, as positional values are in a regenerating limb. Flatten the voltage and the body heals into the wrong form: ruling 6.
+- Ruling 12 counts only the cells the cut took, against one floor.
+- The flat disc is the dish of Douady and Couder: organisers are carried outward and each new one rises where the others are quietest. Its seeds are not independent, and ruling 13 says how many distinct runs they gave.
+- 63 and 255 channels grow different bodies from the same file. Ruling 10 compares the arms on the mean. The count sets how many organisers a cell can tell apart; it does not change how closely the body heals.
+- The shader gate ran on the software adapter. The card-against-kernel battery ran on the hardware adapter and the software one.
 
 ## How it is held
 
 - **The mutation gate.** 863 of 863 mutants killed across 25 kernels, none baselined. A kernel whose mutant survived was rewritten until no such mutant exists.
 - **The fuzz table.** Every function every kernel exports is called with each argument replaced by each of twenty hostile values. None may throw.
 - **The graphics card.** The card's field step equals the kernel's on 24,302,192 numbers across 18 scenes, worst gap 0 (intel gen-12lp); on the software adapter 24,302,192 numbers. Its own mutation gate: 154 of 154 mutants of the shader file caught, 0 unexplained.
-- **Three engines.** The three-way run is made when the graphics card is free.
-- **The page, walked.** 49 of 49 checks passed in headless Chrome with a real pointer.
+- **Three engines.** 8 of 8 sealed files give the same genome and the same body on the CPU kernel, on intel gen-12lp and on google swiftshader (software).
+- **The page, walked.** 52 of 52 checks passed in headless Chrome with a real pointer.
 
 ### Kernel by kernel
 
@@ -122,7 +161,13 @@ _Measured in the sealed run._
 
 ## The frame-rate ladder
 
-_The frame-rate ladder is measured when the graphics card is free: a rate measured beside another benchmark is not a rate._
+| Tank | Cells | Frames a second, growing | Frames a second, healing | Ticks a second, card finished | Ticks a second, CPU kernel | Ticks a second, the whole loop |
+| --- | --- | --- | --- | --- | --- | --- |
+| laptop: 64 sites a side | 3,683 | **60.1** | **59.9** | 40.8 | 20.7 | 12.6 (on the card) |
+| phone: 48 sites a side | 2,298 | **60.2** | **60.0** | 17.7 | 26.7 | 18.3 (on the card) |
+| tiny cpu node: 40 sites a side | 1,170 | **60.1** | **60.0** | 52.7 | 55.3 | 25.5 (on the card) |
+
+Measured on intel gen-12lp, Chrome/159.0.0.0 headless, 2026-12-28, with the ticking done by a worker beside the page. 12th Gen Intel(R) Core(TM) i7-1255U, 12 logical processors, 15.7 GB of memory. Just before the run the processors were 87 per cent busy with other work and 5.4 GB of memory was free; just after, 100 per cent and 4 GB. Also on the machine at the time: 27 browser processes and 90 script processes that were not this run's.
 
 ## The science, figure by figure
 

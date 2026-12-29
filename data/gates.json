@@ -90,9 +90,9 @@
    "clean": true,
    "sha256": "d728c3fb95e3bf5c6b6d2c7a6530fc3b729dd3e73bfd8b32800671bb060dd86a",
    "tests": {
-    "test/engine.test.mjs": "1fb189092975a25f900f2654cefaca50d6f119179b995d85b1cd8b43d27484cd"
+    "test/engine.test.mjs": "2b7f5ccfd9a7c7138f40dc49caaf442c18ec310170428ca286c989bd5df3b8cc"
    },
-   "seconds": 1021
+   "seconds": 352
   },
   "kernel/field.mjs": {
    "total": 18,
@@ -220,11 +220,11 @@
    "killed": 25,
    "ignored": 0,
    "clean": true,
-   "sha256": "b6b02d4b7e4a61e59b5ca2fd332da295efc35a6231fe4ae593281ee66998d6c3",
+   "sha256": "80ef38aec52966f60ab08b3512fee3eafa8041938aa3b52051e814542e1f2765",
    "tests": {
-    "test/replay.test.mjs": "376697040eabb6175ca667b86e17574ae0220835760a6fd493db31bed68b59b6"
+    "test/replay.test.mjs": "b61952746150df1fd5c53d45682c126bfc8cdd371d4b7a1c0cbbadf92386274c"
    },
-   "seconds": 517
+   "seconds": 813
   },
   "kernel/seed.mjs": {
    "total": 26,

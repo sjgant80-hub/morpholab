@@ -28,7 +28,7 @@ export function papers(R) {
   const armIds = ['law', 'uniform', 'random', 'blind', 'nojunction', 'flat', 'blueprint', 'scrambled', 'channels63', 'channels255'];
   const armRows = s ? ['| Arm | What is taken out | Heal distance, body lengths | Just cut | Same form | Cells grown | Grew whole | Cut cells back |', '| --- | --- | --- | --- | --- | --- | --- | --- |', ...armIds.map((id) => `| ${NAMES[id]} | ${ARMS[id] ? ARMS[id].removes : 'nothing; the field has ' + id.replace('channels', '') + ' channels'} | ${f4(F.mean(id, 'heal'))} ± ${f4(F.sd(id, 'heal'))} | ${f4(F.mean(id, 'cutDist'))} | ${f2(F.mean(id, 'form'))} | ${n0(F.mean(id, 'grown'))} | ${F.col(id, 'whole').filter((x) => x === 1).length} of ${F.n} | ${pc(F.mean(id, 'regrownShare'))} |`)].join('\n') : '_The arms are measured in the sealed run._';
   const gateRows = g ? ['| Kernel | What it is | Mutants killed |', '| --- | --- | --- |', ...g.rows.map((r) => `| ${r.file.replace('kernel/', '').replace('.mjs', '')} | ${KERNEL_SAYS[r.file.replace('kernel/', '').replace('.mjs', '')] || ''} | ${r.killed} of ${r.total}${r.clean ? '' : ' (NOT CLEAN)'} |`)].join('\n') : '_The gate record is being made._';
-  const fpsRows = fps && fps.ladder ? ['| Tank | Cells | Frames a second, drawn | Ticks a second, card finished | Ticks a second, CPU kernel | Ticks a second, the page\'s own loop |', '| --- | --- | --- | --- | --- | --- |', ...fps.ladder.map((l) => `| ${l.tank} | ${n0(l.cells)} | **${f1(l.fps)}** | ${f1(l.gpuTicks)} | ${f1(l.kernelTicks)} | ${f1(l.loopTicks)} (on the ${l.fieldOn === 'gpu' ? 'card' : 'kernel'}) |`)].join('\n') + `\n\nMeasured on ${fps.adapter}, ${fps.browser}, ${String(fps.when).slice(0, 10)}. ${fps.machine}` : '_The frame-rate ladder is measured when the graphics card is free: a rate measured beside another benchmark is not a rate._';
+  const fpsRows = fps && fps.ladder ? ['| Tank | Cells | Frames a second, growing | Frames a second, healing | Ticks a second, card finished | Ticks a second, CPU kernel | Ticks a second, the whole loop |', '| --- | --- | --- | --- | --- | --- | --- |', ...fps.ladder.map((l) => `| ${l.tank} | ${n0(l.cells)} | **${f1(l.fpsGrowing)}** | **${f1(l.fps)}** | ${f1(l.gpuTicks)} | ${f1(l.kernelTicks)} | ${f1(l.loopTicks)} (on the ${l.fieldOn === 'gpu' ? 'card' : 'kernel'}) |`)].join('\n') + `\n\nMeasured on ${fps.adapter}, ${fps.browser}, ${String(fps.when).slice(0, 10)}, with the ticking done by ${fps.ticking || 'the page itself'}. ${fps.machine}` : '_The frame-rate ladder is measured when the graphics card is free: a rate measured beside another benchmark is not a rate._';
   const sciRows = sci.length ? ['| What the source says | Source | Checked in |', '| --- | --- | --- |', ...sci.map((f) => `| ${f.says} | ${f.doi ? `[${f.cite}](https://doi.org/${f.doi})` : f.cite} | ${f.found ? f.index || 'found' : '**no record found**'} |`)].join('\n') : '';
   const redRows = red.length ? red.map(([what, nums, [cause, fix]]) => `- **${what}** ${plain(nums)}\n  - Cause: ${cause}\n  - Next round: ${fix}`).join('\n') : (s ? '- Every ruling came out as predicted and the gate is clean.' : '- The sealed run is being made.');
   const chain = F.chain ? ['| Protein | Residues | The ladder\'s chain, angstroms | Sequence hidden | Random walks |', '| --- | --- | --- | --- | --- |', ...F.chain.rows.map((r) => `| ${r.name} (${r.id}) | ${r.residues} | ${f2(r.ladder)} | ${f2(r.blind)} | ${f2(r.walk)} |`), `| **mean of ${F.chain.numbers.structures}** | | **${f2(F.chain.numbers.ladder)}** | **${f2(F.chain.numbers.blind)}** | **${f2(F.chain.numbers.walk)}** |`].join('\n') : '_Measured in the sealed run._';
@@ -37,7 +37,7 @@ export function papers(R) {
   const white = `${head('MorphoLab: the white paper', 'A living tank where structure grows itself from a file and heals when it is cut. What was built, what a sealed run measured, and every prediction that missed.')}
 ## The result
 
-${s ? `- **The heal.** A third of the body is cut away. Just cut, it is ${f4(F.heal.cut)} body lengths from the body it was. After 300 ticks it is **${f4(F.heal.law)}**. No shape is stored for it to grow toward.
+${s ? `- **The heal.** 30% of the body is cut away. Just cut, it is ${f4(F.heal.cut)} body lengths from the body it was. After 300 ticks it is **${f4(F.heal.law)}**. No shape is stored for it to grow toward.
 - **Junctions carry it.** With every gap junction closed the body still grows (${n0(F.mean('nojunction', 'grown'))} cells) and does not heal: ${f4(F.mean('nojunction', 'heal'))} body lengths, where it was cut.
 - **Voltage is the map.** With the voltage flattened at the cut, ${pc(F.mean('flat', 'regrownShare'))} of the cut cells come back, as another body: ${f4(F.mean('flat', 'heal'))} body lengths away.
 - **The golden angle, untold.** On a flat disc the same growth rule settles at ${f1(F.mean('disc', 'divergence'))} degrees between successive organisers. Douady and Couder report 137.5.
@@ -67,7 +67,7 @@ ${rulingRows}
 
 ${armRows}
 
-Heal distance is the Chamfer distance from the healed body to the body before the cut, over that body's length. 0 is the same body. The stored blueprint is handed the answer.
+Heal distance, in plain words: for every cell of one body, how far away the nearest cell of the other body is; the average of that, taken both ways, divided by the longest side of the uncut body. It is the Chamfer distance. 0 is the same body, cell for cell. The stored blueprint is handed the answer.
 
 ## The chain mode
 
@@ -115,7 +115,7 @@ ${credits}
 
   // --------------------------------------------------------------------------------------------------- brochure
   const brochure = `${head('MorphoLab: the brochure', 'Drop a file in. A body grows. Cut it, and it heals. Nothing leaves your browser.')}
-${brochureItems().map(([h, ps]) => `## ${h}\n\n${ps.map((p) => `- ${plain(p)}`).join('\n')}`).join('\n\n')}
+${brochureItems(F).map(([h, ps]) => `## ${h}\n\n${ps.map((p) => `- ${plain(p)}`).join('\n')}`).join('\n\n')}
 
 ## The proof, in one table
 
@@ -123,11 +123,11 @@ ${rulingRows}
 
 ## Start in five steps
 
-- **Load.** Drag any file onto the tank, or type a word.
-- **Grow.** The body forms rung by rung. The readout counts cells, rungs and signal.
+- **Load.** Drag any file onto the tank, or type a word. Any file works, up to 256 MB: the tank reads its bytes, not its format.
+- **Grow.** The body forms rung by rung: each rung is one more generation of organisers, the bright cells that each lead a lobe. The readout counts cells, rungs and signal.
 - **Cut.** Drag a line across it, or paint a hole.
-- **Heal.** Watch it grow back. The readout says how close it came, in body lengths.
-- **Export.** The genome, an STL for a printer, the receipt of the run.
+- **Heal.** Watch it grow back. The readout says how close it came, in body lengths: 0 is exactly the body it was.
+- **Export.** Press Genome, STL or Receipt and the file downloads. The STL is one millimetre a cell, ready for a slicer.
 
 ## Credits
 
@@ -141,6 +141,7 @@ ${credits}
 ## One file
 
 - The page is a single \`index.html\`. Every kernel is inlined in it byte for byte, each in its own scope: the code the mutation gate mutates is the code your browser runs.
+- The ticking is done beside the page, by a worker made of that same kernel text (\`page/sim.js\`). It holds the body and sends it back whole after its ticks; the page draws, measures and exports its own copy, so the picture never waits for a tick. The heal distance is measured by a second worker. Where a worker cannot be made the page ticks the body itself, a piece at a time between frames: the walk holds both paths to the kernel, site for site.
 - A service worker caches the page and its typefaces on the first visit. After that it runs with no network.
 - The page asks the network for nothing. There is no server.
 
@@ -197,12 +198,12 @@ ${credits}
 # MorphoLab
 
 A living tank where structure grows itself, and heals when you cut it. Drop a file in: a body grows from its bytes,
-cell by cell. Cut a piece out and it grows back from local signalling alone. No shape is stored anywhere. Export the
+cell by cell. Cut a piece out and it grows back from local signalling alone. No shape is stored for it to grow toward. Export the
 genome, an STL, the receipt. It runs on your own graphics card and nothing leaves your browser.
 
 | | |
 | --- | --- |
-${s ? `| **${f4(F.heal.cut)} → ${f4(F.heal.law)}** | body lengths from the body before the cut: a third cut away, then healed (8 sealed seeds) |
+${s ? `| **${f4(F.heal.cut)} → ${f4(F.heal.law)}** | body lengths from the body before the cut: 30% cut away, then healed (8 sealed seeds) |
 | **${f4(F.mean('nojunction', 'heal'))}** | with every junction closed: it grows, and it does not heal |
 | **${pc(F.mean('flat', 'regrownShare'))}** | of the cut cells regrown with the voltage flat: a body, and the wrong one |
 | **${f1(F.mean('disc', 'divergence'))}°** | between successive organisers on the flat disc; Douady and Couder report 137.5 |

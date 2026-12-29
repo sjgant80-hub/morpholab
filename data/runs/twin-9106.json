@@ -1,0 +1,16 @@
+{
+ "v": "morpholab-run/1",
+ "seal": "7ae04e1b40d1c00265d3f4cf8510890174af8fcac5604fec5e95dd00c9c2c502",
+ "arm": "twin",
+ "seed": 9106,
+ "numbers": {
+  "twinDistance": 0.15675886325379718,
+  "twinForm": 0.39111142097634766,
+  "sameGenome": 0
+ },
+ "genomes": [
+  "0d62995c2ab4842f01b7a5c04daa41a0",
+  "464c17a7132218740dde03bfd69911c4"
+ ],
+ "seconds": 31
+}

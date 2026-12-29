@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { build, scope, MODULES, APP } from '../scripts/make-page.mjs';
+import { build, scope, MODULES, APP, CARD, SIM } from '../scripts/make-page.mjs';
 import STANDARD from '../vendor/house/standard.mjs';
 import { judge, inLane } from '../genome/cell.mjs';
 import { cases } from '../scripts/make-seed.mjs';
@@ -23,7 +23,7 @@ test('every gated kernel is on the page byte for byte, each in its own scope, an
   const kernels = MODULES.filter(([, f]) => f.startsWith('kernel/')).map(([, f]) => f).sort();
   const gated = JSON.parse(read('data/gates.json')).notGated ? Object.keys(JSON.parse(read('data/gates.json')).files) : [];
   for (const f of gated) assert.ok(kernels.includes(f), `${f} is gated and not on the page`);
-  for (const f of APP) assert.ok(html.includes(read(f).trim()), `${f} is not on the page as written`);
+  for (const f of [...APP, CARD, SIM]) assert.ok(html.includes(read(f).trim()), `${f} is not on the page as written`);
 });
 
 test('the page meets the house standard: the ship gate', () => {
@@ -56,20 +56,45 @@ test('nothing on the page is dead: every button and every choice is wired, and e
 });
 
 test('nothing leaves the browser: the script asks the network for nothing, and no kernel can', () => {
-  const script = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
+  const script = html.slice(html.indexOf('<script'), html.lastIndexOf('</script>'));          // both scripts: the kernels, then the tank's hands
   for (const call of ['fetch(', 'XMLHttpRequest', 'WebSocket(', 'sendBeacon', 'EventSource(', 'importScripts(', 'navigator.connection', 'document.cookie', 'localStorage', 'indexedDB']) assert.equal(script.includes(call), false, `${call} is on the page`);
   assert.equal(/https?:\/\/(?!www\.w3\.org)/.test(script), false, 'the script names an address');
   assert.equal(/<script[^>]+src=/.test(html), false); assert.equal(/<link[^>]+href="https?:/.test(html), false);
 });
 
 test('no shape is stored for the body to grow toward: the ruler that measures the heal is never handed to a kernel', () => {
-  // the outline kept for measuring lives in the page's readout; every line that reads it is a measurement
+  // the outline kept for measuring lives in the page's readout; every line that reads it is a measurement, or the one
+  // line that gives it to the worker that measures beside the tank
   const lines = app.split('\n').filter((l) => l.includes('ruler.before'));
   assert.ok(lines.length >= 2);
-  for (const l of lines) assert.ok(/healDistance\(|sameForm\(/.test(l), 'the ruler is read outside a measurement: ' + l.trim().slice(0, 90));
+  for (const l of lines) assert.ok(/healDistance\(|sameForm\(|beside\.w\.postMessage\(\{ old: S\.ruler\.before, side: S\.b\.G \}\)/.test(l), 'the ruler is read outside a measurement: ' + l.trim().slice(0, 90));
+  assert.equal(lines.filter((l) => l.includes('postMessage(')).length, 1, 'the outline is given to the worker in exactly one place');
+  // and that worker does two things with it, both measurements: it has no body, no step and no engine
+  const worker = app.split('\n').find((l) => l.includes('const BESIDE = '));
+  assert.ok(worker, 'the worker beside the tank has no text');
+  assert.deepEqual(worker.match(/KN\.[a-zA-Z]+\.[a-zA-Z]+/g), ['KN.chamfer.healDistance', 'KN.shape.sameForm']);
+  assert.equal(worker.match(/\bold\b/g).length, 6, 'the worker reads the outline somewhere it should not');   // declared, asked for, kept (twice on that line), and measured against twice
   for (const fn of ['start(', 'step(', 'stepBody(', 'cutWith(', 'tock(', 'fieldTick(', 'absorb(', 'wiring(']) assert.equal(app.split('\n').some((l) => l.includes(fn) && l.includes('ruler')), false, `${fn} is on a line with the ruler`);
   // and no kernel but the strong control's keeps a copy of a body
   for (const [, file] of MODULES.filter(([, f]) => f.startsWith('kernel/') && f !== 'kernel/blueprint.mjs' && f !== 'kernel/engine.mjs')) assert.equal(/\.copy\s*=[^=]/.test(read(file)), false, `${file} writes a copy`);
+});
+
+test('the worker that ticks the tank holds no rule and keeps no outline: it calls the kernels, and the one outline it copies it posts', () => {
+  const sim = read(SIM), lines = sim.split('\n');
+  // every rule it runs is a kernel's: the names it takes from KN are the engine's, and it defines no cell rule of its own
+  for (const name of ['start', 'step', 'stepBody', 'tock', 'cutWith', 'whole', 'taken', 'fieldTick', 'living', 'wiring', 'absorb', 'bodyDigest']) assert.ok(new RegExp(`\\b${name}\\b[^\\n]*= KN\\.`).test(sim), `${name} is not taken from the kernels`);
+  for (const own of ['spawn(', 'fill(', 'regrow(', 'starve(', 'wave(', 'substep(', 'restore(', 'keep(']) assert.equal(sim.includes(own), false, `the worker has a ${own} of its own`);
+  // the outline: copied in one place, on the line that is asked for it, and it leaves in the answer of that same cut
+  const copies = lines.filter((l) => l.includes('alive.slice()'));
+  assert.equal(copies.length, 1); assert.ok(copies[0].includes('c.outline === true'));
+  const uses = lines.filter((l) => /\boutline\b/.test(l) && !l.trim().startsWith('//'));
+  // three lines: it starts as nothing, it is copied when the page's readout asked for it, and it leaves in that cut's answer
+  assert.equal(uses.length, 3, 'the outline is used somewhere besides the cut that asked for it');
+  assert.ok(uses[0].includes('let outline = null') && uses[1].includes('c.outline === true') && uses[2].includes('const said = { answer:'));
+  assert.equal(/ruler|blueprint|target/.test(sim.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')), false);
+  // and the page gives the worker its kernels as they stand on the page: the same text, not another copy
+  assert.ok(app.includes("new Blob([$('kn').textContent, '\\n', $('sim').textContent]"));
+  assert.ok(html.includes('<script id="sim" type="text/plain">') && html.includes('<script id="kn">'));
 });
 
 test('the genome cell tells a true receipt from a false one, and the cases in seed.json are what the kernels make today', async () => {

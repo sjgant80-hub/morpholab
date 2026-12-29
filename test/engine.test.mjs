@@ -1,4 +1,6 @@
 // engine.test.mjs — one tick of the tank, and the run around it.
+// A body's copy is thousands of numbers. It is only ever asked whether it is there (=== null), never handed to an
+// assertion whole: an assertion that fails on a value that size would try to print it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { levels, loudness, start, step, stepBody, tock, growTo, cutWith, wound, ledger, census } from '../kernel/engine.mjs';
@@ -41,7 +43,7 @@ test('start: a tank holding one cell, the root organiser, in the middle, at leve
 test('start: each arm is the law with its one thing taken out', () => {
   for (const id of ARM_IDS) {
     const b = small({ arm: id }), a = ARMS[id];
-    assert.equal(b.arm, id); assert.equal(b.tree.kind, a.ladder); assert.equal(b.blind, a.blind); assert.equal(b.junctions, a.junctions); assert.equal(b.flat, false); assert.equal(b.copy, null);
+    assert.equal(b.arm, id); assert.equal(b.tree.kind, a.ladder); assert.equal(b.blind, a.blind); assert.equal(b.junctions, a.junctions); assert.equal(b.flat, false); assert.equal(b.copy === null, true);
     assert.deepEqual(b.r2ByLevel, levels(b.tree, 9, a.blind)); assert.deepEqual(b.loudByLevel, loudness(b.tree, a.blind));
   }
 });
@@ -110,27 +112,27 @@ test('growTo ticks until the body is whole, and no further; or for the budget it
 test('wound: the sealed cut, and what each arm does at the cut', () => {
   const b = grown({}), p = planeFor(b, 30), cells = b.cells;
   assert.deepEqual(wound(b, 30), { x: p.x, removed: p.removed, flatLevel: -1 });
-  assert.equal(b.cells, cells - p.removed); assert.equal(b.cut, true); assert.equal(b.flat, false); assert.equal(b.copy, null);
+  assert.equal(b.cells, cells - p.removed); assert.equal(b.cut, true); assert.equal(b.flat, false); assert.equal(b.copy === null, true);
   assert.ok(Math.abs(p.removed / cells - 0.3) < 0.08);
   const f = grown({}); f.arm = 'flat'; const wf = wound(f, 30);
-  assert.equal(f.flat, true); assert.ok(wf.flatLevel >= 0 && f.flatRest === restOf(wf.flatLevel)); assert.ok([...living(f)].every((i) => f.V[i] === f.flatRest)); assert.equal(f.copy, null);
+  assert.equal(f.flat, true); assert.ok(wf.flatLevel >= 0 && f.flatRest === restOf(wf.flatLevel)); assert.ok([...living(f)].every((i) => f.V[i] === f.flatRest)); assert.equal(f.copy === null, true);
   const k = grown({}); k.arm = 'blueprint'; const cellsBefore = k.cells; wound(k, 30);
   assert.ok(k.copy !== null); assert.equal(k.copy.alive.reduce((a, v) => a + v, 0), cellsBefore); assert.equal(k.flat, false);   // the copy is of the body BEFORE the cut
-  const odd = grown({}); odd.arm = 'nonsense'; assert.equal(wound(odd, 30).flatLevel, -1); assert.equal(odd.copy, null);
+  const odd = grown({}); odd.arm = 'nonsense'; assert.equal(wound(odd, 30).flatLevel, -1); assert.equal(odd.copy === null, true);
 });
 
 test('cutWith: any cut from its record, and what each arm does at it', () => {
   const half = { kind: 'half', px: 12, py: 10, pz: 10, nx: 1, ny: 0, nz: 0 }, ball = { kind: 'ball', x: 10, y: 10, z: 10, r2: 5 };
   for (const cut of [{ kind: 'share', pct: 30 }, half, ball]) {
     const b = grown({}), want = taken(b, cut), cells = b.cells, r = cutWith(b, cut);
-    assert.ok(want.length > 5); assert.deepEqual(r, { removed: want.length, flatLevel: -1 }); assert.equal(b.cells, cells - want.length); assert.equal(b.cut, true); assert.equal(b.copy, null); assert.equal(b.flat, false);
+    assert.ok(want.length > 5); assert.deepEqual(r, { removed: want.length, flatLevel: -1 }); assert.equal(b.cells, cells - want.length); assert.equal(b.cut, true); assert.equal(b.copy === null, true); assert.equal(b.flat, false);
     assert.ok(want.every((i) => b.alive[i] === 0));
   }
   const same = grown({}), other = grown({}); cutWith(same, half); cutHalf(other, 12, 10, 10, 1, 0, 0); assert.deepEqual(state(same), state(other));
   // a record that takes no cell changes nothing: no cut, no copy, no flattening
   for (const arm of ['law', 'flat', 'blueprint']) for (const miss of [{ kind: 'ball', x: 0, y: 0, z: 0, r2: 1 }, { kind: 'half', px: 19, py: 0, pz: 0, nx: 1, ny: 0, nz: 0 }, { kind: 'nothing' }, null, 7]) {
     const b = grown({}); b.arm = arm; const before = state(b);
-    assert.deepEqual(cutWith(b, miss), { removed: 0, flatLevel: -1 }); assert.deepEqual(state(b), before); assert.equal(b.cut, false); assert.equal(b.copy, null); assert.equal(b.flat, false);
+    assert.deepEqual(cutWith(b, miss), { removed: 0, flatLevel: -1 }); assert.deepEqual(state(b), before); assert.equal(b.cut, false); assert.equal(b.copy === null, true); assert.equal(b.flat, false);
   }
   // the flat arm is flattened at every cut; the level it is flattened to is the middle level of the cells left
   const f = grown({}); f.arm = 'flat'; const r1 = cutWith(f, half);
@@ -139,7 +141,7 @@ test('cutWith: any cut from its record, and what each arm does at it', () => {
   // the arm that is handed the answer keeps its copy once: of the body before its FIRST cut
   const k = grown({}); k.arm = 'blueprint'; const whole = k.cells; cutWith(k, half);
   assert.ok(k.copy !== null); assert.equal(k.copy.alive.reduce((a, v) => a + v, 0), whole);
-  const copy = k.copy; cutWith(k, ball); assert.equal(k.copy, copy); assert.equal(k.copy.alive.reduce((a, v) => a + v, 0), whole);
+  const copy = k.copy; cutWith(k, ball); assert.equal(k.copy === copy, true); assert.equal(k.copy.alive.reduce((a, v) => a + v, 0), whole);
   for (let t = 0; t !== 40; t++) step(k); assert.equal(k.cells, whole);                                 // and regrows into it
   assert.deepEqual(cutWith(null, half), { removed: 0, flatLevel: -1 }); assert.deepEqual(cutWith({}, half), { removed: 0, flatLevel: -1 });
 });

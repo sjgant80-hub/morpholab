@@ -1,16 +1,21 @@
-// app.js — THE TANK'S HANDS: files, the pointer, buttons, downloads, and the loop that asks the kernels for the next
-// tick. It holds no rule of the tank. Every change to a body is a call into the gated kernels above it (KN.*); the
-// graphics card only ever takes the field's substeps (page/field-gpu.js), and only after it has given the kernel's
-// numbers, exactly, on a body run both ways at the start.
+// app.js — THE TANK'S HANDS: files, the pointer, buttons, downloads, and the loop that asks for the next tick. It
+// holds no rule of the tank. Every change to a body is a call into the gated kernels above it (KN.*); the graphics
+// card only ever takes the field's substeps (page/field-gpu.js), and only after it has given the kernel's numbers,
+// exactly, on a body run both ways at the start.
+// THE TICKING IS DONE BESIDE THE PAGE. A worker (page/sim.js), made of the same kernel text, holds the body and ticks
+// it; after its ticks it sends the body back whole, and this page's copy (S.b) is made the same. That copy is what is
+// drawn, measured and exported, so no frame waits for a tick. Where a worker cannot be made, the page ticks the body
+// itself, a piece at a time between frames: the same kernels in the same order.
 // THE RULER. To say how close a healed body came to the body it was, something has to remember the old outline. That
 // one copy lives here, in `ruler`, inside this file's readout. No kernel is ever handed it: the engine's step takes the
-// body and nothing else, so the tank cannot grow toward it.
+// body and nothing else, so the tank cannot grow toward it. It is measured beside the tank, in a worker made of the
+// same kernel text, which is given the outline to measure against and has no body to grow.
 const ML = (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const { MODEL, ARMS } = KN.params;
   const { start, step, stepBody, tock, cutWith, census, ledger } = KN.engine;
-  const { whole } = KN.grow, { taken } = KN.cut, { fieldTick } = KN.field, { living } = KN.body;
+  const { whole } = KN.grow, { taken } = KN.cut, { fieldTick, substep, readings } = KN.field, { living } = KN.body;
   const { wiring, absorb } = KN.wire;
   const { healDistance } = KN.chamfer, { sameForm } = KN.shape;
   const { bytesOf, scramble, sample, BUILT_IN } = KN.seed;
@@ -36,12 +41,96 @@ const ML = (() => {
     cuts: [], ruler: null, quiet: 0, dirty: true,
     engine: 'cpu', adapter: 'CPU kernel', card: null, why: 'starting',
     chain: null, run: null, grows: 0, pending: true,
-    frames: 0, ticks: 0, fps: 0, tps: 0, gpuMs: 0, cpuMs: 0, tickMs: 0, fieldOn: 'cpu', cardSays: '', last: { heal: null, form: null, at: 0 },
+    frames: 0, ticks: 0, fps: 0, tps: 0, gpuMs: 0, cpuMs: 0, tickMs: 0, fieldOn: 'cpu', cardSays: '', last: { heal: null, form: null, at: 0 }, mid: false, measuredBy: 'the page',
   };
   const jobs = [];                                                   // what the hands ask for, done between ticks
-  const act = (fn) => new Promise((done) => { jobs.push(() => { try { done(fn()); } catch (e) { say('That did not work: ' + String(e && e.message || e)); done(null); } }); });
+  const act = (fn) => new Promise((done) => { jobs.push(async () => { try { done(await fn()); } catch (e) { say('That did not work: ' + String(e && e.message || e)); done(null); } }); });
   const say = (html) => { $('say').innerHTML = html; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---- the measuring is done beside the tank ----------------------------------------------------------------------
+  // The heal distance is exact, and at the whole tank it is half a second of arithmetic. So it is worked out beside the
+  // tank, in a worker made of the same kernel text this page runs, and no frame waits for it. The worker is given the
+  // old outline once, and the living cells each time it is asked; it answers with two numbers. Where a worker cannot
+  // be made, the page measures for itself, once a second.
+  const BESIDE = 'let old = null, side = 0;\nonmessage = (e) => { const m = e.data; if (m.old) { old = m.old; side = m.side; return; } postMessage({ run: m.run, tick: m.tick, heal: KN.chamfer.healDistance(m.cells, old, side), form: KN.shape.sameForm(m.cells, old, side) }); };';
+  const beside = { w: null, busy: false, run: 0 };
+  function hire() {
+    try {
+      beside.w = new Worker(URL.createObjectURL(new Blob([$('kn').textContent, '\n', BESIDE], { type: 'text/javascript' })));
+      beside.w.onmessage = (e) => { beside.busy = false; if (e.data.run === beside.run) S.last = { heal: e.data.heal, form: e.data.form, at: performance.now(), tick: e.data.tick }; };
+      beside.w.onerror = () => { beside.w = null; beside.busy = false; S.measuredBy = 'the page'; };
+      S.measuredBy = 'a worker beside the tank';
+    } catch (e) { beside.w = null; }
+  }
+  /** measure(b, now) → ask for the distance of the body as it stands: of the worker when it is free, or worked out
+   *  here, once a second, when there is none. The answer lands in S.last. */
+  function measure(b, now) {
+    if (beside.w) {
+      if (beside.busy) return;
+      const cells = b.alive.slice();
+      beside.busy = true; beside.w.postMessage({ run: beside.run, tick: b.tick, cells }, [cells.buffer]);
+      return;
+    }
+    if (S.last.heal === null || now - S.last.at > 1000) S.last = { heal: healDistance(b.alive, S.ruler.before, b.G), form: sameForm(b.alive, S.ruler.before, b.G), at: now, tick: b.tick };
+  }
+
+  // ---- the ticking is done beside the page ---------------------------------------------------------------------------
+  const sim = { w: null, run: 0, id: 0, asks: new Map(), spares: [], ticks: 0, started: null, holds: false, heard: false };   // holds: the worker has the tank's body; heard: it has said something
+  /** hireSim() → the worker that ticks the tank, or none. With #main in the address the page ticks the body itself:
+   *  the walk goes through the page both ways. Resolves when the worker has said which engine the field is on. */
+  function hireSim() {
+    if (location.hash === '#main') return null;
+    try {
+      sim.w = new Worker(URL.createObjectURL(new Blob([$('kn').textContent, '\n', $('sim').textContent], { type: 'text/javascript' })));
+      sim.w.onmessage = fromSim; sim.w.onerror = loseSim;
+      sim.w.postMessage({ setup: { card: location.hash !== '#kernel' } });   // with #kernel in the address the field stays on the CPU kernel
+      // a worker that has said nothing at all after half a minute is given up on; one that ticks is waited for,
+      // however long the card takes to show it gives the kernel's numbers
+      return new Promise((r) => { sim.started = r; setTimeout(() => { if (!sim.heard) loseSim(); }, 30000); });
+    } catch (e) { sim.w = null; return null; }
+  }
+  // fromSim(e) → what the worker says: which engine it is on, the body as it stands, the answer to something asked
+  function fromSim(e) {
+    const m = e.data;
+    sim.heard = true;
+    if (m.card) { Object.assign(S, m.card); if (sim.started) { sim.started(); sim.started = null; } }
+    if (m.body) install(m.body);
+    if (m.replayed && m.replayed.run === sim.run && S.mode === 'replay') finishReplay(m.replayed.v);
+    if (m.answer) { const done = sim.asks.get(m.answer.id); sim.asks.delete(m.answer.id); if (done) done(m.answer); }
+  }
+  /** install(s) → this page's copy of the body is made the same as the worker's: every buffer that changes is swapped
+   *  for the copy that came, and the old ones go back to be used again. A body of an earlier planting is dropped. */
+  function install(s) {
+    const b = S.b, keys = Object.keys(s.arrays);
+    S.ticks += s.ticks - sim.ticks; sim.ticks = s.ticks;
+    if (s.run !== sim.run || !s.held || !sim.holds || !b) { for (const k of keys) sim.spares.push(s.arrays[k].buffer); return; }
+    for (const k of keys) { sim.spares.push(b[k].buffer); b[k] = s.arrays[k]; }
+    Object.assign(b, s.rest);
+    S.quiet = s.quiet; S.fieldOn = s.fieldOn; S.gpuMs = s.gpuMs; S.cpuMs = s.cpuMs; S.why = s.why; S.dirty = true;
+  }
+  const ask = (kind, what) => new Promise((done) => { sim.id += 1; sim.asks.set(sim.id, done); sim.w.postMessage({ [kind]: { id: sim.id, run: sim.run, ...what } }); });
+  // toSim(what) → the worker starts the same thing from the same recipe: { o } a body, { disc } a flat disc,
+  // { receipt } a run to make again; null: the tank holds nothing for it to tick (a chain)
+  function toSim(what) {
+    if (sim.w === null) return;
+    sim.run += 1; sim.holds = what !== null;
+    if (what !== null && what.receipt) sim.w.postMessage({ replay: { run: sim.run, receipt: what.receipt } });
+    else sim.w.postMessage({ plant: { run: sim.run, o: null, ...what } });
+  }
+  // fresh() → this page's copy is the worker's body as it stands now
+  const fresh = () => (sim.w !== null && sim.holds ? ask('fresh', {}) : null);
+  // loseSim() → the worker has stopped: the page carries on from its own copy of the body, ticking it itself
+  function loseSim() {
+    if (sim.w === null) return;
+    try { sim.w.terminate(); } catch (e) { /* it has gone already */ }
+    sim.w = null; sim.holds = false;
+    for (const done of sim.asks.values()) done(null);
+    sim.asks.clear();
+    S.engine = 'cpu'; S.adapter = 'CPU kernel'; S.why = 'CPU kernel: the worker beside the page stopped, so the page ticks the body itself';
+    if (sim.started) { sim.started(); sim.started = null; }
+    tryCard();
+  }
 
   // ---- which tank, on which engine ---------------------------------------------------------------------------------
   const facts = () => ({ gpu: S.engine === 'gpu' || (S.pending && !!navigator.gpu), cores: navigator.hardwareConcurrency, touch: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, width: window.innerWidth });
@@ -52,7 +141,7 @@ const ML = (() => {
   }
 
   // ---- planting ------------------------------------------------------------------------------------------------------
-  function reset() { S.cuts = []; S.ruler = null; S.quiet = 0; S.dirty = true; S.chain = null; S.run = null; S.last = { heal: null, form: null, at: 0 }; $('rHealRow').hidden = true; $('rFormRow').hidden = true; }
+  function reset() { beside.run += 1; S.cuts = []; S.ruler = null; S.quiet = 0; S.dirty = true; S.chain = null; S.run = null; S.last = { heal: null, form: null, at: 0 }; $('rHealRow').hidden = true; $('rFormRow').hidden = true; }
   /** plant(bytes, name, sig) → a new body from a file's bytes (or from a genome handed in as it is). */
   function plant(bytes, name, sig) {
     reset();
@@ -62,14 +151,16 @@ const ML = (() => {
     S.arm = ARMS[arm] ? arm : 'law';
     S.sig = sig || genomeOf(ARMS[S.arm].scramble && bytes ? scramble(bytes, 1) : bytes);
     const t = chooseTank();
-    S.b = start({ arm: S.arm, genome: S.sig, G: t.G, rungs: t.rungs, r1sq: t.r1sq });
+    const o = { arm: S.arm, genome: S.sig, G: t.G, rungs: t.rungs, r1sq: t.r1sq };
+    S.b = start(o); toSim({ o });
     S.view = S.b; S.mode = 'body';
     labels('cells', 'rungs', 'product');
     say(`A body is growing from <i>${esc(name)}</i>. Genome ${nameOf(S.sig).slice(0, 12)}. ${ARMS[S.arm].removes === 'nothing' ? '' : 'This one has ' + esc(ARMS[S.arm].what) + '.'}`);
   }
   function plantDisc(sig) {
     S.sig = sig; S.arm = 'disc';
-    S.b = startDisc({ key: traits(sig).key, ...DISH });
+    const disc = { key: traits(sig).key, ...DISH };
+    S.b = startDisc(disc); toSim({ disc });
     S.view = S.b; S.mode = 'disc';
     labels('cells', 'organisers', 'angle');
     say('A flat sheet of cells. An organiser rises wherever the others are felt least. Nothing here is told an angle: watch the one it settles on.');
@@ -94,10 +185,14 @@ const ML = (() => {
       v.shown += 1;
     }
   }
-  function plantChain(seqIn, name, target) {
-    const f = fold(seqIn);
+  /** plantChain(seq, name, target) → a chain grown from a sequence. The search for its shape is done by the worker
+   *  beside the page when there is one, so the tank goes on drawing while it looks; with none, it is done here. */
+  async function plantChain(seqIn, name, target) {
+    let f = null;
+    if (sim.w !== null) { say('Looking for the shape of the chain, rung by rung.'); const r = await ask('chain', { seq: seqIn }); f = r && r.f ? r.f : null; }
+    if (f === null) f = fold(seqIn);
     if (f.path.length < 2) { say('That is not a protein sequence: it needs at least two of the twenty one-letter residues.'); return; }
-    reset();
+    reset(); toSim(null);
     S.mode = 'chain'; S.arm = 'chain'; S.b = null; S.seedBytes = te.encode(f.letters); S.seedName = name; S.sig = genomeOf(S.seedBytes);
     S.chain = { seq: f.letters, name, f, target: target && target.points.length === f.path.length ? target : null, view: chainView(f, 64), controls: null };
     S.view = S.chain.view;
@@ -108,7 +203,14 @@ const ML = (() => {
   }
   // the two controls, and the distance to the real structure when one was given: worked out once the chain is shown
   function chainControls(c) {
-    const b = blind(c.seq), walks = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => walk(c.seq, k));
+    if (c.asked) return;
+    c.asked = true;
+    const here = () => weigh(c, blind(c.seq), [1, 2, 3, 4, 5, 6, 7, 8].map((k) => walk(c.seq, k)));
+    if (sim.w === null) { here(); return; }
+    ask('controls', { seq: c.seq }).then((r) => { if (S.chain !== c) return; if (r && r.blind) weigh(c, r.blind, r.walks); else here(); });
+  }
+  // weigh(c, b, walks) → the chain held against its two controls, and against the real structure when one was given
+  function weigh(c, b, walks) {
     const out = { blindScore: b.score, ladder: null, blind: null, walk: null };
     if (c.target) {
       out.ladder = rmsd(c.f.points, c.target.points); out.blind = rmsd(b.points, c.target.points);
@@ -127,10 +229,31 @@ const ML = (() => {
   // to show what it can do at this size; the faster one keeps the field.
   const pace = { cpu: 0, gpu: 0, n: 0, use: 'gpu', trial: 3 };
   const cardFits = (b) => S.card !== null && !S.card.lost && b.used <= S.card.cap && b.C === S.card.C;
+  // A TICK NEVER HOLDS A FRAME. A tick is done a piece at a time: the cells' half, then the field's SUB substeps one by
+  // one, then the readings. A piece that would not fit in what is left of this frame waits until the frame has been
+  // drawn. It is the same arithmetic in the same order as the kernel's step(), so it is the same body: the walk checks
+  // that, site for site, against a replay. On the card the field's half is waited for, and frames are drawn meanwhile.
+  const FRAME = 11;                                                  // milliseconds of the tank's work one frame may carry
+  const cost = { cells: 0, sub: 0 };                                 // how long the last piece of each kind took
+  let since = 0;                                                     // when the last frame was drawn: the clock every piece is fitted against
+  // drawn() → after the next frame has been drawn (a task behind the frame's own callbacks), not before it
+  const waiting = [], after = new MessageChannel();
+  after.port1.onmessage = () => { const go = waiting.shift(); if (go) go(); };
+  const drawn = () => new Promise((r) => requestAnimationFrame(() => { waiting.push(r); after.port2.postMessage(0); }));
+  const fits = async (ms) => { const used = performance.now() - since; if (used > 0.5 && used + ms > FRAME) await drawn(); };
+  const timed = (kind, fn) => { const t0 = performance.now(), r = fn(); cost[kind] = performance.now() - t0; return r; };
+  async function kernelTick(b) {
+    await fits(cost.cells);
+    const did = timed('cells', () => stepBody(b)), cells = living(b);
+    for (let n = 0; n !== MODEL.SUB; n++) { await fits(cost.sub); timed('sub', () => substep(b, cells)); }
+    readings(b, cells); tock(b);
+    return did;
+  }
   async function tickBody() {
     const b = S.b, other = pace.use === 'gpu' ? 'cpu' : 'gpu', path = !cardFits(b) ? 'cpu' : pace.trial > 0 ? (pace.trial > 3 ? pace.use : other) : pace.use, t0 = performance.now();
     if (path === 'gpu') {
-      const did = stepBody(b);
+      await fits(cost.cells);
+      const did = timed('cells', () => stepBody(b));
       S.card.load(b.S, b.used);
       const got = await S.card.tick(wiring(b), MODEL.SUB);
       if (got !== null && absorb(b, got)) { tock(b); settle(did); }
@@ -139,7 +262,7 @@ const ML = (() => {
         S.card = null; S.engine = 'cpu'; S.adapter = 'CPU kernel'; S.why = 'CPU kernel: the graphics card stopped answering';
         fieldTick(b, living(b)); tock(b); settle(did);
       }
-    } else settle(step(b));
+    } else settle(await kernelTick(b));
     const ms = performance.now() - t0;
     pace[path] = pace[path] === 0 ? ms : pace[path] + (ms - pace[path]) * 0.4;
     S.gpuMs = pace.gpu; S.cpuMs = pace.cpu; S.fieldOn = path;
@@ -158,16 +281,24 @@ const ML = (() => {
     }
     if (S.mode === 'chain') { const c = S.chain; reveal(c, c.view.shown + (c.f.path.length > 150 ? 3 : 1)); if (c.view.shown >= c.f.path.length && c.controls === null) chainControls(c); }
   }
-  const wants = () => !S.paused && (S.mode === 'body' ? !resting() : S.mode === 'disc' ? S.b.disc.made < S.b.disc.count : S.mode === 'replay' ? true : S.mode === 'chain' ? S.chain.controls === null : false);
-  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  const beside_ = () => sim.w !== null && sim.holds;                // the worker holds what is in the tank: the page does not tick it
+  const wants = () => !S.paused && !beside_() && (S.mode === 'body' ? !resting() : S.mode === 'disc' ? S.b.disc.made < S.b.disc.count : S.mode === 'replay' ? true : S.mode === 'chain' ? S.chain.controls === null : false);
   async function loop() {
     for (;;) {
-      while (jobs.length) { jobs.shift()(); S.dirty = true; }
-      const t0 = performance.now();
-      let n = 0;
-      while (wants() && jobs.length === 0 && performance.now() - t0 < 11) { await tickOnce(); n++; if (S.mode === 'chain') break; }
-      if (n > 0) { S.ticks += n; S.dirty = true; S.tickMs += ((performance.now() - t0) / n - S.tickMs) * 0.1; }
-      await frame();
+      while (jobs.length) { await jobs.shift()(); S.dirty = true; }
+      // a frame has come round: the worker may do a frame's worth of ticks, and is handed back the buffers to use again
+      if (beside_()) { const spares = sim.spares; sim.spares = []; sim.w.postMessage({ frame: { paused: S.paused, spares } }, spares); }
+      // ticks are started while this frame still has room, and one every frame however long the frame took to show;
+      // a tick that is under way is finished before a job is done
+      let owed = true;
+      while (wants() && jobs.length === 0 && (owed || performance.now() - since < FRAME)) {
+        const t0 = performance.now();
+        owed = false;
+        S.mid = true; await tickOnce(); S.mid = false;
+        S.ticks += 1; S.dirty = true; S.tickMs += (performance.now() - t0 - S.tickMs) * 0.1;
+        if (S.mode === 'chain') break;
+      }
+      await drawn();
     }
   }
 
@@ -175,6 +306,8 @@ const ML = (() => {
    *  graphics card ('gpu': each tick waited for until the card has finished and its numbers are back) or on the CPU
    *  kernel ('cpu'). For the frame-rate ladder (scripts/fps.mjs); the tank must be paused. */
   async function bench(kind, n) {
+    if (beside_()) { const r = await ask('bench', { kind, n }); return r ? r.ms : NaN; }
+    while (S.mid) await drawn();                                    // a tick that is under way is finished first
     const b = S.b, t0 = performance.now();
     if (S.mode !== 'body' || !b || (kind === 'gpu' && !cardFits(b))) return NaN;
     for (let k = 0; k !== n; k++) {
@@ -188,12 +321,13 @@ const ML = (() => {
   let tank = null, lastFrame = 0, lastRead = 0, meter = { t: 0, frames: 0, ticks: 0 };
   function draw(now) {
     requestAnimationFrame(draw);
+    since = performance.now();                                      // a frame has come round, drawn or not: the pieces are fitted against it
     if (!tank || !S.view) return;
     const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000); lastFrame = now;
     if (S.dirty) { tank.set(S.view, now); S.dirty = false; S.changed = now; }
     else if (now - (S.changed || 0) < 500) tank.set(S.view, now);            // let the newborn swell and the embers fade
     tank.draw(dt);
-    S.frames++;
+    S.frames++; since = performance.now();
     if (now - meter.t >= 1000) { S.fps = ((S.frames - meter.frames) * 1000) / (now - meter.t); S.tps = ((S.ticks - meter.ticks) * 1000) / (now - meter.t); meter = { t: now, frames: S.frames, ticks: S.ticks }; }
     if (now - lastRead > 240) { lastRead = now; readout(now); }
   }
@@ -223,28 +357,51 @@ const ML = (() => {
     $('rProduct').textContent = gap === 0 ? '1 exactly' : Number.isFinite(gap) ? `1 ± ${gap.toExponential(0)}` : 'broken';
     $('rProduct').title = deep ? `rung ${deep - 1}: ${Math.pow(PHI, deep - 1).toFixed(3)} times the density, ${Math.pow(KAPPA, deep - 1).toFixed(4)} of the signal` : '';
     if (S.ruler && S.mode === 'body') {
-      // the distance is exact and takes a moment to work out: once a second while the body is changing, and once more at rest
-      if (S.last.heal === null || (now - S.last.at > 1000 && S.last.tick !== b.tick)) { S.last = { heal: healDistance(b.alive, S.ruler.before, b.G), form: sameForm(b.alive, S.ruler.before, b.G), at: now, tick: b.tick }; }
+      // the distance is exact and takes a moment to work out: it is asked for whenever the body has moved on since
+      // the last answer, and the readout shows the last answer it was given
+      if (S.last.heal === null || S.last.tick !== b.tick) measure(b, now);
       $('rHealRow').hidden = false; $('rFormRow').hidden = false; $('rHealLab').textContent = 'from the body before the cut';
-      $('rHeal').textContent = S.last.heal.toFixed(4) + ' body lengths'; $('rForm').textContent = S.last.form.toFixed(3);
+      $('rHeal').textContent = S.last.heal === null ? 'measuring' : S.last.heal.toFixed(4) + ' body lengths'; $('rForm').textContent = S.last.form === null ? 'measuring' : S.last.form.toFixed(3);
     }
   }
 
   // ---- cutting ----------------------------------------------------------------------------------------------------------
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  /** makeCut(record) → the cut is made by the engine, written down with its tick, and the ruler takes the outline the
-   *  body had before its first cut. A record that takes no cell changes nothing. */
-  function makeCut(rec) {
-    const b = S.b;
-    if (S.mode !== 'body' || !b) return 0;
-    if (taken(b, rec).length === 0) return 0;
-    if (S.ruler === null) S.ruler = { before: b.alive.slice(), cells: b.cells };
+  /** makeCut(record) → the cut is made by the engine, between two ticks, and written down with its tick; the ruler takes
+   *  the outline the body had before its first cut. A record that takes no cell changes nothing. Returns how many
+   *  cells were cut away (a promise of it, when the worker beside the page holds the body). */
+  function makeCut(rec) { return cutAll([rec]); }
+  /** cutAll(records) → several cuts made in order between the same two ticks: a stroke of the brush is many dabs. */
+  function cutAll(recs) {
+    if (S.mode !== 'body' || !S.b || recs.length === 0) return 0;
+    if (sim.w === null) { let n = 0; for (const rec of recs) n += noteCut(rec, cutHere(S.b, rec, S.ruler === null)); return n; }
+    return ask('cut', { recs, outline: S.ruler === null }).then((r) => {
+      let n = 0;
+      if (r && r.done) r.done.forEach((d, k) => { n += noteCut(recs[k], { removed: d.removed, tick: d.tick, outline: r.outline, cells: r.cells }); });
+      return n;
+    });
+  }
+  // cutHere(b, rec, outline) → the cut made on the page itself: what the worker would have answered
+  function cutHere(b, rec, outline) {
+    if (taken(b, rec).length === 0) return null;
+    const before = outline ? b.alive.slice() : null, cells = b.cells;
     const r = cutWith(b, rec);
-    S.cuts.push({ tick: b.tick, ...rec }); S.quiet = 0; S.last.heal = null;
+    return { removed: r.removed, tick: b.tick, outline: before, cells };
+  }
+  // noteCut(rec, r) → the cut is written down, and at a first cut the readout is given the outline to measure against
+  function noteCut(rec, r) {
+    if (!r || !r.removed) return 0;
+    beside.run += 1; beside.busy = false;                          // an answer about the body before this cut is no longer wanted
+    if (S.ruler === null) {
+      S.ruler = { before: r.outline, cells: r.cells };
+      // the one place the outline goes: to the worker that measures against it
+      if (beside.w) beside.w.postMessage({ old: S.ruler.before, side: S.b.G });
+    }
+    S.cuts.push({ tick: r.tick, ...rec }); S.quiet = 0; S.last = { heal: null, form: null, at: 0 };
     return r.removed;
   }
   /** cutAlong(x0, y0, x1, y1) → the plane through the eye and the line drawn on the screen; the smaller side dies. */
-  function cutAlong(x0, y0, x1, y1) {
+  async function cutAlong(x0, y0, x1, y1) {
     const b = S.b;
     if (S.mode !== 'body') { say('Cutting is for bodies. Grow one, then cut it.'); return 0; }
     const a = tank.ray(x0, y0), c = tank.ray(x1, y1), n = cross(a.dir, c.dir), len = Math.hypot(n[0], n[1], n[2]);
@@ -255,15 +412,19 @@ const ML = (() => {
     const one = { kind: 'half', px: p[0], py: p[1], pz: p[2], nx: q[0], ny: q[1], nz: q[2] }, other = { kind: 'half', px: p[0], py: p[1], pz: p[2], nx: -q[0], ny: -q[1], nz: -q[2] };
     const na = taken(b, one).length, nb = taken(b, other).length;
     if (na === 0 || nb === 0) { say('That line missed the body. Drag it across the middle.'); return 0; }
-    const removed = makeCut(na <= nb ? one : other);
+    const removed = await makeCut(na <= nb ? one : other);
     say(`${fmt(removed)} cells cut away, ${Math.round((100 * removed) / (removed + b.cells))} per cent of the body. ${ARMS[S.arm].junctions ? 'The cells at the wound are firing.' : 'With no junctions, no cell knows it happened.'}`);
     return removed;
   }
   const BRUSH_R2 = 6;
+  // the dabs of a stroke that have not been made yet: they go to the engine together, between two ticks
+  const dabs = [];
   function dab(site) {
     if (S.mode !== 'body') return 0;
     const b = S.b, G = b.G, x = site % G, y = ((site - x) / G) % G, z = (site - x - G * y) / (G * G);
-    return makeCut({ kind: 'ball', x, y, z, r2: BRUSH_R2 });
+    dabs.push({ kind: 'ball', x, y, z, r2: BRUSH_R2 });
+    if (dabs.length === 1) act(() => cutAll(dabs.splice(0)));
+    return 1;
   }
 
   // ---- the pointer ------------------------------------------------------------------------------------------------------
@@ -281,7 +442,7 @@ const ML = (() => {
       cv.setPointerCapture(e.pointerId); down.set(e.pointerId, at(e));
       if (down.size === 2) { const [p, q] = [...down.values()]; pinch = Math.hypot(p[0] - q[0], p[1] - q[1]); drag = null; line.style.display = 'none'; return; }
       const [x, y] = at(e); drag = { x0: x, y0: y, x, y, sites: new Set() };
-      if (S.tool === 'brush' && S.mode === 'body') { const s = tank.hit(S.b, x, y); if (s >= 0) { drag.sites.add(s); act(() => dab(s)); } }
+      if (S.tool === 'brush' && S.mode === 'body') { const s = tank.hit(S.b, x, y); if (s >= 0) { drag.sites.add(s); dab(s); } }
     });
     cv.addEventListener('pointermove', (e) => {
       if (!down.has(e.pointerId)) return;
@@ -290,7 +451,7 @@ const ML = (() => {
       if (!drag) return;
       if (S.tool === 'look') tank.orbit(x - drag.x, y - drag.y);
       else if (S.tool === 'cut') showLine(drag.x0, drag.y0, x, y);
-      else if (S.tool === 'brush' && S.mode === 'body') { const s = tank.hit(S.b, x, y); if (s >= 0 && !drag.sites.has(s)) { drag.sites.add(s); act(() => dab(s)); } }
+      else if (S.tool === 'brush' && S.mode === 'body') { const s = tank.hit(S.b, x, y); if (s >= 0 && !drag.sites.has(s)) { drag.sites.add(s); dab(s); } }
       drag.x = x; drag.y = y;
     });
     const up = (e) => {
@@ -314,7 +475,11 @@ const ML = (() => {
     if (magic(bytes, KN.vault.VMAGIC)) {
       const v = KN.vault.unpack(bytes, () => null, { max: 1 << 22 });
       if (!v.ok || v.entries.length === 0) { say(`<i>${esc(name)}</i> is a LIGHT vault this tank cannot open: ${esc(v.why || 'it is empty')}.`); return; }
-      return takeReceipt(td.decode(v.entries[0].bytes), name);
+      // a replay file carries the receipt and the genome: the receipt is the whole run, so it is the one made again.
+      // A vault with no receipt in it is opened as whatever its first file is.
+      const r = v.entries.find((e) => e.path === 'receipt.json');
+      if (r) return takeReceipt(td.decode(r.bytes), name);
+      return take(v.entries[0].bytes, v.entries[0].path);
     }
     const text = bytes.length <= 4000000 ? td.decode(bytes) : '';
     if (text.includes(RECEIPT_V)) return takeReceipt(text, name);
@@ -331,16 +496,21 @@ const ML = (() => {
     if (!c.ok) { say(`<i>${esc(name)}</i>: ${esc(c.why)}.`); return; }
     const o = KN.replay.open(c.receipt);
     if (!o.ok) { say(`<i>${esc(name)}</i> is a whole receipt, and it cannot be made again here: ${esc(o.why)}.`); return; }
-    reset();
+    reset(); toSim({ receipt: c.receipt });
+    S.tank = { ...S.tank, G: c.receipt.tank.sites, rungs: c.receipt.tank.rungs, r1sq: c.receipt.tank.lobe };
     S.mode = 'replay'; S.run = o.run; S.run.receipt = c.receipt; S.run.name = name; S.view = o.run.b; S.b = o.run.b;
     labels('cells', 'rungs', 'product');
     say(`Making <i>${esc(name)}</i> again: ${fmt(c.receipt.ticks)} ticks, ${c.receipt.cuts.length} cuts, from its genome alone.`);
   }
-  function finishReplay() {
-    const v = KN.replay.verdict(S.run), r = S.run.receipt;
+  /** finishReplay(told) → the run has been made again. told is the worker's verdict when the worker made it; with no
+   *  worker the page made it, and judges it here. */
+  function finishReplay(told) {
+    const v = told || KN.replay.verdict(S.run), r = S.run.receipt;
     // the body made again becomes the tank's body: it can be cut, measured and exported like any other
     S.mode = 'body'; S.b = S.run.b; S.view = S.b; S.sig = readGenome(r.genome.text).sig; S.arm = r.arm; S.cuts = r.cuts.map((c) => ({ ...c })); S.seedBytes = null; S.seedName = `the receipt ${S.run.name}`;
     S.tank = { ...S.tank, G: r.tank.sites, rungs: r.tank.rungs, r1sq: r.tank.lobe }; S.quiet = QUIET;
+    // made on the page while a worker stands by (it stopped and was hired again): the worker takes the body from here
+    if (!told && sim.w !== null) { sim.run += 1; sim.holds = true; sim.w.postMessage({ adopt: { run: sim.run, body: S.b, quiet: S.quiet } }); }
     say(v.same ? `Made again: <i>the same body, site for site</i>. Its digest is ${v.digest.slice(0, 16)}, as the receipt says.` : v.expected === null ? `Made again. The receipt carries no body digest to hold it to; this body's is ${v.digest.slice(0, 16)}.` : `Made again, and it is <i>not</i> the body the receipt names: ${v.digest.slice(0, 16)} here, ${String(v.expected).slice(0, 16)} there.`);
   }
   async function readFile(file) {
@@ -370,7 +540,7 @@ const ML = (() => {
   /** theReceipt() → the run in the tank, written down. A body's receipt can be made again (kernel/replay.mjs); a chain
    *  or a disc is written down with its own numbers and what it was grown from. */
   function theReceipt() {
-    if (S.mode === 'body' || S.mode === 'replay') { const b = S.b; return receiptText(receipt({ genome: writeGenome(S.sig), arm: S.arm, G: b.G, channels: b.C, rungs: b.tree.rungs, r1sq: b.org[0].r2, adapter: S.adapter, ticks: b.tick, cuts: S.cuts, numbers: numbers(), body: bodyDigest(b) })); }
+    if (S.mode === 'body' || S.mode === 'replay') { const b = S.b; return receiptText(receipt({ genome: writeGenome(S.sig), arm: S.arm, G: b.G, channels: b.C, rungs: b.tree.rungs, r1sq: S.tank.r1sq, adapter: S.adapter, ticks: b.tick, cuts: S.cuts, numbers: numbers(), body: bodyDigest(b) })); }
     const base = { v: S.mode === 'chain' ? 'morpholab-chain/1' : 'morpholab-disc/1', genome: { name: nameOf(S.sig), text: writeGenome(S.sig) }, adapter: 'CPU kernel', numbers: numbers() };
     if (S.mode === 'chain') return JSON.stringify({ ...base, sequence: S.chain.seq, rungs: S.chain.f.rungs, path: S.chain.f.path, against: S.chain.target ? S.chain.target.name : null }, null, 1) + '\n';
     return JSON.stringify({ ...base, dish: DISH, ticks: S.b.tick, angles: divergences(S.b).map((x) => Math.round(x * 100) / 100) }, null, 1) + '\n';
@@ -379,11 +549,11 @@ const ML = (() => {
     genome: () => download(stem() + '.foldsig.json', writeGenome(S.sig), 'application/json'),
     stl: () => download(stem() + '.stl', toStl(mask(), side(), 1, stem()), 'model/stl'),
     receipt: () => download(stem() + '.receipt.json', theReceipt(), 'application/json'),
-    replay: () => { const p = KN.vault.pack([{ path: 'receipt.json', bytes: te.encode(theReceipt()) }]); if (!p.ok) { say('The replay file could not be written: ' + esc(p.why)); return null; } return download(stem() + '.light', p.bytes, 'application/octet-stream'); },
+    replay: () => { const p = KN.vault.pack([{ path: 'receipt.json', bytes: te.encode(theReceipt()) }, { path: 'genome.foldsig.json', bytes: te.encode(writeGenome(S.sig)) }]); if (!p.ok) { say('The replay file could not be written: ' + esc(p.why)); return null; } return download(stem() + '.light', p.bytes, 'application/octet-stream'); },
     pdb: () => (S.mode === 'chain' ? download(stem() + '.pdb', tracePdb(S.chain.f.points, S.chain.seq, S.chain.name), 'chemical/x-pdb') : (say('The PDB is the chain\'s. Grow a sequence first: open Sequence.'), null)),
   };
-  const told = { genome: 'The genome: a foldsig, a few hundred bytes. Drop it on any tank and the same body grows.', stl: 'The body as an STL, one millimetre a cell: it goes straight to a slicer.', receipt: 'The receipt: the genome, every parameter, every cut and its tick, every number, the adapter, and the digest of this body.', replay: 'The replay file: the receipt, in LIGHT. Drop it on any tank and the whole run is made again and checked.', pdb: 'The chain as a PDB file, C-alpha atoms on the lattice.' };
-  const out = (kind) => act(() => { const d = exports_[kind](); if (d) say(`${told[kind]} <i>${esc(d.name)}</i>, ${fmt(d.bytes)} bytes.`); return d; });
+  const told = { genome: 'The genome: a foldsig, a few hundred bytes. Drop it on any tank and the same body grows.', stl: 'The body as an STL, one millimetre a cell: it goes straight to a slicer.', receipt: 'The receipt: the genome, every parameter, every cut and its tick, every number, the adapter, and the digest of this body.', replay: 'The replay file: the genome and the receipt, in LIGHT. Drop it on any tank and the whole run is made again and checked.', pdb: 'The chain as a PDB file, C-alpha atoms on the lattice.' };
+  const out = (kind) => act(async () => { await fresh(); const d = exports_[kind](); if (d) say(`${told[kind]} <i>${esc(d.name)}</i>, ${fmt(d.bytes)} bytes.`); return d; });
 
   // ---- the graphics card: taken on only if it gives the kernel's numbers ----------------------------------------
   async function tryCard() {
@@ -470,15 +640,17 @@ const ML = (() => {
   const ready = (async () => {
     tank = Tank.make($('view'));
     if (!tank) { say('This browser has no WebGL2, so the tank cannot be drawn here. The kernels still run: every export works.'); }
-    wire(); if (tank) pointers(); panels();
+    wire(); if (tank) pointers(); panels(); hire();
+    const beside$ = hireSim();
     plant(bytesOf(BUILT_IN), `the word ${BUILT_IN}`);             // already growing before anyone touches a control
     requestAnimationFrame(draw);
     loop();
-    await tryCard(); S.pending = false;
+    if (beside$ === null) await tryCard(); else await beside$;    // the worker takes the card on; with no worker the page does
+    S.pending = false;
     if ($('size').value === 'auto' && pick(facts()).rung !== S.rung) act(again);   // the card may have changed which tank this device gets
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     return true;
   })();
 
-  return { S, ready, act, take, plant, plantChain, cutAlong, makeCut, out, theReceipt, numbers, resting, bench, pace, get tank() { return tank; } };
+  return { S, ready, act, take, plant, plantChain, cutAlong, makeCut, out, theReceipt, numbers, resting, bench, fresh, pace, sim, get tank() { return tank; } };
 })();

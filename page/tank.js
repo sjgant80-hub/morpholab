@@ -64,7 +64,7 @@ void main() {
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
     // the eye: it turns about the middle of the body
     const eye = { yaw: 0.6, pitch: 0.32, dist: 2.0, target: [0, 0, 0], spin: 0.06 };
-    let G = 64, half = 32, born = new Float32Array(0), seen = new Uint8Array(0), ghosts = [];
+    let G = 64, half = 32, born = new Float32Array(0), seen = new Uint8Array(0), ghosts = [], drawnLast = null;
 
     /** set(body, now) → the body as it stands becomes what is drawn. A cell that was not there last time swells in; a
      *  cell that has gone leaves a red ember for a moment. */
@@ -73,11 +73,17 @@ void main() {
       const n = b.cells + 4064;
       if (n > cap) { cap = Math.max(8192, n * 2); data = new Float32Array(cap * 8); gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW); }
       const top = Math.max(1, b.r2ByLevel.length - 1);
+      // only the box every cell of this body was ever born in has to be looked at. A view with no box, and a body seen
+      // for the first time (the one before it has to be let go, cell by cell), is looked at whole.
+      const boxed = b === drawnLast && Array.isArray(b.lo) && Array.isArray(b.hi) && b.hi[0] >= b.lo[0];
+      const x0 = boxed ? b.lo[0] : 0, x1 = boxed ? b.hi[0] : G - 1, y0 = boxed ? b.lo[1] : 0, y1 = boxed ? b.hi[1] : G - 1, z0 = boxed ? b.lo[2] : 0, z1 = boxed ? b.hi[2] : G - 1;
+      drawnLast = b;
       let k = 0, sx = 0, sy = 0, sz = 0;
-      for (let i = 0; i < b.N; i++) {
-        if (b.alive[i] !== 1) { if (seen[i] === 1) { seen[i] = 0; const x = i % G, y = ((i - x) / G) % G, z = (i - x - G * y) / (G * G); if (ghosts.length < 4000) ghosts.push([x, y, z, now]); } continue; }
+      for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const i = x + G * (y + G * z);
+        if (b.alive[i] !== 1) { if (seen[i] === 1) { seen[i] = 0; if (ghosts.length < 4000) ghosts.push([x, y, z, now]); } continue; }
         if (seen[i] === 0) { seen[i] = 1; born[i] = now; }
-        const x = i % G, y = ((i - x) / G) % G, z = (i - x - G * y) / (G * G), f = b.flag[i], o = b.org[b.lobe[i]];
+        const f = b.flag[i], o = b.org[b.lobe[i]];
         const level = o ? o.level : 0, age = Math.min(1, (now - born[i]) / 260);
         let c = mix(CYAN, GOLD, Math.min(1, level / top)), glow = 0.12;
         if (f & 2) c = mix(c, WHITE, 0.35);                                   // regrown
