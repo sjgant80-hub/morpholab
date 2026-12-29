@@ -65,6 +65,9 @@ try {
   // 4 · a dragged line cuts it, the wound fires, and it heals
   const before = await state(), digestBefore = await ev('KN.receipt.bodyDigest(ML.S.b)');
   await click('toolCut');
+  // the tank is held still for the cut, so the distance just after it is read before the body has begun to heal: a
+  // worker heals a good part of a small body in the second a reading takes
+  await click('pause'); await page.sleep(600);
   const [vx, vy, vw, vh] = await centre('view');
   await page.drag(vx + vw * 0.02, vy - vh * 0.42, vx + vw * 0.06, vy + vh * 0.42, 14);
   await page.sleep(200); await ev('ML.act(() => true)');            // every job the hands asked for has been done
@@ -73,6 +76,7 @@ try {
   check('the readout now measures the distance to the body before the cut', await ev('!document.getElementById("rHealRow").hidden && !document.getElementById("rFormRow").hidden'));
   const farthest = await ev('KN.chamfer.healDistance(ML.S.b.alive, ML.S.ruler.before, ML.S.b.G)');
   await page.shot('out/walk/03-cut.png');
+  await click('pause');                                             // let go: it heals
   const healed = await until('ML.resting() && ML.S.b.cells', 300000, 500);
   const after = await state(), nearest = await ev('KN.chamfer.healDistance(ML.S.b.alive, ML.S.ruler.before, ML.S.b.G)');
   check('it heals: the cells come back', after.cells > cut.cells + 20, { cut: cut.cells, healed: after.cells, was: before.cells });
