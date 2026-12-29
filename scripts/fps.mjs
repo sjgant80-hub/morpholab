@@ -27,6 +27,7 @@ const ladder = [];
 try {
   const p = await b.page(`${srv.url}/index.html`);
   await p.eval('ML.ready.then(() => true)', 180000);
+  await p.eval('ML.carded.then(() => true)', 900000);             // the card has been held to the kernel before anything is timed
   const boot = await p.eval('JSON.stringify({ engine: ML.S.engine, adapter: ML.S.adapter, why: ML.S.why, check: ML.S.selfCheck || null, ua: navigator.userAgent.replace(/.*(Chrome\\/[\\d.]+).*/, "$1"), ticking: ML.sim.w ? "a worker beside the page" : "the page itself" })').then(JSON.parse);
   for (const t of TANKS) {
     await p.eval(`(() => { const e = document.getElementById('size'); e.value = ${JSON.stringify(t.id)}; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);

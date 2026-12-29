@@ -65,3 +65,7 @@ details.honest{max-width:none;margin:14px 0 0}details.honest:first-of-type{margi
 details.honest summary{font-size:13.5px;color:var(--soft)}details.honest[open] summary{color:var(--ink)}
 @media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.figs{grid-template-columns:minmax(0,1fr)}.hud.tr .big{font-size:22px}.dock{gap:5px}.dock .sep{display:none}.down{display:none}}
 @media (max-width:520px){.hud.tl span{display:none}.dock .btn,.dock button,.dock select,.dock input[type=text]{padding:8px 8px;font-size:11px}}
+/* a receipt that shows two numbers and an arrow is thirteen characters wide: it is set smaller so it stays in its column */
+.stat.long{--fit:11.6cqi}
+/* a ruling's question takes its own line; what the numbers were, and the ruling, follow under it */
+#claims .srow .nm b{flex-basis:100%}

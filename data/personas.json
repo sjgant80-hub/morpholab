@@ -1,0 +1,38 @@
+{
+ "v": "morpholab-personas/1",
+ "when": "2026-12-29",
+ "page": "https://sjgant80-hub.github.io/morpholab/",
+ "how": "Five buyers read the page cold, twice: once as built and once as served at the public address. The public page was also clicked through by a script with a real pointer, and looked at on the machine's own graphics card. Every gap was checked against the page before anything was changed.",
+ "walkers": [
+  {
+   "who": "A developmental biologist",
+   "found": "The voltage rule was drawn in a figure and never written as a step. Nothing said what a cell is here, or what a cut does to the cells at its edge. The heal distance was named and not explained. The sources of the rules were only in the long table. The mutation gate was a number with no explanation. Nothing said how a ruling is given, how the sealed cut is placed, or what the flat-voltage arm does to a cell.",
+   "done": "The voltage has a step of its own. The limits say a cell is one site with no cell types, and the cut step says cells are taken away cleanly. The heal distance is given in plain words under the arms table with its receipt, and in cell widths. The three sources are named in the biologist's section. The gate is explained in plain words in the blueprint. Under the arms table: how a ruling is given, as sealed, and what the two ablations do. The cut step says where the sealed cut falls."
+  },
+  {
+   "who": "A materials and structures engineer",
+   "found": "The STL's units and scale were only in the maker's section. Reproducing a design from a genome was not a step. Body lengths was not defined. The arms table carried no receipt. Nothing said what a receipt holds, or what the channel count means for a design.",
+   "done": "The engineer's section gives the STL in millimetres, one a cell at every tank, a closed skin whose volume is the cells' own; the three steps to reproduce a design; and what a receipt holds. The table has its receipt link. The limits say what the channel count sets and that it does not change how closely the body heals."
+  },
+  {
+   "who": "A maker with a 3D printer",
+   "found": "Which files work, and how large. What the heal number means. Which button gives the file to print, and how big the print is. Rungs, organisers, lobes and ticks in plain words. Which control breaks the body on purpose.",
+   "done": "Start here says any file works up to 256 MB, that 0 is exactly the body it was, and that pressing Genome, STL or Receipt downloads the file, the STL at one millimetre a cell. The maker's section gives the size of a print. The codex in the tank defines the words, says which menu to open, and says what each choice in it does."
+  },
+  {
+   "who": "A secondary-school teacher",
+   "found": "No steps for a lesson, no learning outcomes, and no word on which numbers to read with a class. The data answer was written for a signer. Nothing on what a school laptop needs. The flat disc was a caption and not an explanation.",
+   "done": "The teacher's section has a lesson in five moves, what a class takes from it, the two numbers to read, and a plain line on pupils' data. Deployment says what it needs, the browser it was walked in and the frame rate measured on a laptop's built-in graphics. The flat disc has a step of its own."
+  },
+  {
+   "who": "The person who signs it off",
+   "found": "Nothing on users and sessions, on what is held in memory and what is kept, on whether there is a server side, on how updates arrive, on the licence in plain words, or on what comes next. The supplier's terms were missing.",
+   "done": "The signer's section says there are no users and no sessions, how a new build arrives, the MIT licence in one line, and that the next round is written on the page. Security says there is no server side, what a tab holds while it is open and what the browser keeps. Support and ownership carries the supplier's terms and the basis on which the credited work is used."
+  },
+  {
+   "who": "The public page, clicked through and looked at",
+   "found": "On a machine with every processor busy the page did not call itself ready for three minutes: it was waiting for the graphics card to be checked. At 1,440 pixels the two receipts that show two numbers ran into each other. A ruling's answer sat beside its question in some rows and under it in others. A stroke of the brush sent its dabs to the engine one at a time.",
+   "done": "The page is ready as soon as the tank is growing; the card is checked while it ticks on the kernel and takes the field over when it has given the kernel's numbers. The long receipts are set to fit their columns. Every ruling's question has its own line. A stroke's dabs go to the engine together."
+  }
+ ]
+}

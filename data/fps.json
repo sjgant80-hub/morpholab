@@ -1,6 +1,6 @@
 {
  "v": "morpholab-fps/1",
- "when": "2026-12-28T22:49:11.474Z",
+ "when": "2026-12-29T01:14:19.722Z",
  "adapter": "intel gen-12lp",
  "engine": "gpu",
  "browser": "Chrome/159.0.0.0 headless",
@@ -9,19 +9,19 @@
   "checks": 285369,
   "same": true
  },
- "machine": "12th Gen Intel(R) Core(TM) i7-1255U, 12 logical processors, 15.7 GB of memory. Just before the run the processors were 87 per cent busy with other work and 5.4 GB of memory was free; just after, 100 per cent and 4 GB. Also on the machine at the time: 27 browser processes and 90 script processes that were not this run's.",
+ "machine": "12th Gen Intel(R) Core(TM) i7-1255U, 12 logical processors, 15.7 GB of memory. Just before the run the processors were 53 per cent busy with other work and 2.2 GB of memory was free; just after, 69 per cent and 2.5 GB. Also on the machine at the time: 16 browser processes and 86 script processes that were not this run's.",
  "before": {
-  "busy": 87,
-  "browsers": 27,
-  "scripts": 90,
-  "freeGB": 5.4,
+  "busy": 53,
+  "browsers": 16,
+  "scripts": 86,
+  "freeGB": 2.2,
   "totalGB": 15.7,
   "processors": 12,
   "cpu": "12th Gen Intel(R) Core(TM) i7-1255U"
  },
  "after": {
-  "busy": 100,
-  "freeGB": 4
+  "busy": 69,
+  "freeGB": 2.5
  },
  "ticking": "a worker beside the page",
  "method": "growing: frames the page draws a second while the body grows from one cell to whole. healing: frames it draws a second while the body heals a 30 per cent cut. card: 60 ticks back to back with the field on the graphics card, each waited for until its numbers are back; the middle of three. kernel: the same on the CPU kernel, 30 ticks. loop: ticks a second the page's own loop holds while healing, on whichever it found faster.",
@@ -30,66 +30,66 @@
    "tank": "laptop: 64 sites a side",
    "id": "laptop",
    "cells": 3683,
-   "fpsGrowing": 60.08280319022897,
-   "growTicks": 34.585479147316676,
-   "fps": 59.9111318213697,
-   "gpuTicks": 40.802448146888814,
-   "kernelTicks": 20.723956893828337,
-   "loopTicks": 12.647905606733604,
+   "fpsGrowing": 60.117806611514816,
+   "growTicks": 29.55286116256284,
+   "fps": 59.937066081091196,
+   "gpuTicks": 41.245617655152344,
+   "kernelTicks": 18.77464171613337,
+   "loopTicks": 14.817774670047546,
    "fieldOn": "gpu",
    "cardMs": [
-    24.27833333214124,
-    24.508333333333333,
-    26.208333333333332
+    23.835000000397365,
+    24.244999998807906,
+    25.001666667064033
    ],
    "kernelMs": [
-    45.403333334128064,
-    48.253333334128065,
-    48.563333332538605
+    50.94666666587194,
+    53.26333333651225,
+    53.52000000079473
    ]
   },
   {
    "tank": "phone: 48 sites a side",
    "id": "phone",
    "cells": 2298,
-   "fpsGrowing": 60.20132101719158,
-   "growTicks": 32.17236588772991,
-   "fps": 59.98100601500026,
-   "gpuTicks": 17.66212357586733,
-   "kernelTicks": 26.666666666666668,
-   "loopTicks": 18.327529615694527,
+   "fpsGrowing": 60.14573774805568,
+   "growTicks": 55.519142536666784,
+   "fps": 60.14962427264472,
+   "gpuTicks": 59.44125222343099,
+   "kernelTicks": 30.55300946846546,
+   "loopTicks": 20.494193311732136,
    "fieldOn": "gpu",
    "cardMs": [
-    46.86333333452543,
-    56.618333333730696,
-    58.09499999880791
+    16.613333332538605,
+    16.82333333492279,
+    18.036666667461397
    ],
    "kernelMs": [
-    35.05333333412806,
-    37.5,
-    37.72000000079473
+    31.07666666905085,
+    32.730000003178915,
+    34.25
    ]
   },
   {
    "tank": "tiny cpu node: 40 sites a side",
    "id": "node",
    "cells": 1170,
-   "fpsGrowing": 60.05097853039063,
-   "growTicks": 50.546507108314415,
-   "fps": 59.97101401013341,
-   "gpuTicks": 52.742616038176806,
-   "kernelTicks": 55.34034311986288,
-   "loopTicks": 25.487680954306697,
+   "fpsGrowing": 60.283687943262414,
+   "growTicks": 56.23100303951368,
+   "fps": 59.989002016058684,
+   "gpuTicks": 94.41384736428009,
+   "kernelTicks": 55.741360084247574,
+   "loopTicks": 27.994867607494054,
    "fieldOn": "gpu",
    "cardMs": [
-    18.645000000794727,
-    18.95999999841054,
-    19.1433333337307
+    10.581666666269303,
+    10.591666666666667,
+    13.296666665871937
    ],
    "kernelMs": [
-    16.936666667461395,
-    18.069999996821085,
-    19.983333333333334
+    16.52333333492279,
+    17.940000001589457,
+    18.52333333492279
    ]
   }
  ]

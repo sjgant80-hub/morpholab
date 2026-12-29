@@ -20,7 +20,8 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 
 - Self-repairing lattices as a design space. The body is a voxel structure that rebuilds a missing 30% from local rules; the STL goes to a printer or a solver.
 - A genome is a few hundred bytes. A design is shared as a genome and regrown exactly, not as a mesh. To reproduce one: press Genome, send the file, drop it on any tank.
-- The STL is in millimetres, one a cell. It is the body's skin and it closes: the volume it encloses is exactly the cells' own.
+- The STL is in millimetres, one a cell, at every tank. It is the body's skin and it closes: the volume it encloses is exactly the cells' own.
+- A receipt holds the genome, the arm, the size of the tank, the model's own numbers (how fast signal and voltage spread and leak, the step between two levels, the floor), every cut and the tick it was made on, the readings at that moment, the adapter, and a digest of the body. The digest is what a replay is held to.
 
 ## For a maker
 
@@ -32,6 +33,7 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 - Regeneration, positional information, phyllotaxis and the folding problem in one screen a class can touch. Nothing to install and nothing to sign up for. It runs offline after the first visit.
 - A lesson in five moves, forty minutes. One: each pupil types their own name and watches it grow. Two: predict what a cut will do, then drag a cut across it. Three: choose no junctions and cut again; it cannot heal. Four: choose flat voltage; it heals into the wrong body. Five: choose the flat disc and read the angle it settles on.
 - What a class takes from it: a body can rebuild itself from local rules with no plan stored; take one rule away and one ability goes; the angle between leaves comes from spacing alone.
+- The two numbers to read with a class: cells, which shows it growing back, and the distance from the body before the cut, where 0 is the same body.
 - Nothing a pupil drops in leaves their own laptop. There is nothing to consent to and nothing to delete afterwards.
 
 ## For whoever signs it off
@@ -39,6 +41,8 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 - No account, no licence server, no seat count, no upload. It is one HTML file under the MIT licence. Your IT team can read it, host it and pin it.
 - There are no users and no sessions. Every browser tab is its own tank, and nothing is shared between two of them.
 - A new build is a new index.html, published in the public repository. The copy your browser keeps is swapped for it on the next visit; a copy you host yourself stays as it is until you replace it.
+- The MIT licence in one line: use it, change it, share it and build on it for any purpose, keeping the licence text with it. The full text is in the repository. There are no terms of service to accept: the page asks a visitor for nothing.
+- What comes next is written on this page: the two predictions that missed, each with the fix the next round makes.
 
 ## What it replaces
 
@@ -48,13 +52,14 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 
 - Your file is read by your browser and never leaves it. The page makes no network request after it has loaded: there is no server to breach, no log, no cookie, no analytics.
 - For a data-protection assessment the answer is short: no personal data is collected, stored or sent.
+- There is no server side. The page is a file: a web server hands it over and takes no further part, and your own server or a shared drive can hand it over instead.
 - A file you drop is held in the memory of that tab while it is open, and is gone when it closes. Nothing is sent, so there is nothing in transit to encrypt; nothing is kept between visits but the page itself, which the browser keeps so that it works offline.
 
 ## Deployment
 
 - Open the page, or copy index.html to any web server or shared drive. A service worker keeps it working offline.
 - It picks a tank for the device: laptop: 64 sites a side; phone: 48 sites a side; tiny cpu node: 40 sites a side. The field runs on the graphics card when there is one and it matches the kernel, and on the CPU kernel when not. The numbers are the same.
-- It needs a current browser that draws with WebGL2. A graphics card that speaks WebGPU makes the field faster and is not needed. It was walked in Chrome, on a laptop and at the size of a phone. On that laptop's built-in graphics it draws 59 frames a second or more at every tank size, growing and healing: the ladder is under the proof.
+- It needs a current browser that draws with WebGL2. A graphics card that speaks WebGPU makes the field faster and is not needed. It was walked in Chrome 159, on a laptop and at the size of a phone. On that laptop's built-in graphics it draws 59 frames a second or more at every tank size, growing and healing: the ladder is under the proof.
 
 ## Support and ownership
 

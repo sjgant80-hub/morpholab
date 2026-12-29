@@ -22,6 +22,7 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 
 ## How it grows, cuts and heals
 
+- The words. A **cell** is one site of the tank, drawn as a sphere. An **organiser** is a cell that leads a lobe and speaks on a channel of its own. A **lobe** is the cells within an organiser's reach. A **rung** is one generation of organisers. A **junction** joins two neighbouring cells: signal and voltage pass through it. A **tick** is one step of the tank's clock, in which every cell applies its rules once.
 - **1 · A file becomes a genome.** The SHA-256 of your file's bytes is read as twelve folds: ten that shape the body and two that close the recipe. That is the genome: a foldsig of about 460 bytes.
 - **2 · One cell.** The root organiser is planted in the middle of the tank. It owns a lobe: the cells within its radius.
 - **3 · Lobes fill.** A cell divides into an empty neighbouring site if that site is inside its organiser's lobe. The genome decides how each level's lobe is drawn out.
@@ -29,9 +30,10 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 - **5 · The voltage.** Every cell holds a voltage. It settles toward the resting value of its own level and spreads through the junctions, so across the body it draws a map: the deeper the level, the lower the voltage.
 - **6 · Children are induced.** An organiser with a finished lobe raises its next child at the skin cell that hears the least of everyone else. A ripe organiser has two children, a young one has one: 1, 2, 3, 5, 8, 13, 21.
 - **7 · The ledger.** Each level multiplies density by 1.618 and survival by 0.618. The page checks the product against one on every tick.
-- **8 · The cut.** Cells are taken away, cleanly: nothing is left damaged. A cell that lost a junction fires, and the firing spreads one junction a tick.
+- **8 · The cut.** Cells are taken away, cleanly: nothing is left damaged. In the sealed run the cut is a plane across the body that takes the far 30% of its cells. A cell that lost a junction fires, and the firing spreads one junction a tick.
 - **9 · The heal.** A woken cell divides into an empty neighbour. The new cell takes its place from its parent's place plus one step, and its level from the voltage it is born into. A lobe with no organiser crowns the cell at its centre.
 - **10 · The floor.** A woken cell that cannot hear its own lobe above the floor dies. Deep levels carry the least signal, so they fail first.
+- **The flat disc, a second experiment.** A sheet of cells, and no cut. A new organiser rises on a circle wherever the others are felt least, and the earlier ones are carried outward. Nothing is told an angle. The angle between one organiser and the next settles near 137.5 degrees: the angle between the leaves of many plants.
 
 ## The sealed experiment
 
@@ -71,6 +73,10 @@ MorphoLab · round 1 · sealed 2026-12-28, digest `7ae04e1b40d1c002` · live at 
 | 255 channels | nothing; the field has 255 channels | 0.0039 ± 0.0041 | 0.0193 | 0.97 | 3,589 | 8 of 8 | 110% |
 
 Heal distance, in plain words: for every cell of one body, how far away the nearest cell of the other body is; the average of that, taken both ways, divided by the longest side of the uncut body. It is the Chamfer distance. 0 is the same body, cell for cell. The stored blueprint is handed the answer.
+
+How a ruling is given, as it was sealed. MEASURED: the rung law is at least 1.25 times closer on the mean, and closer in at least 6 of the 8 seeds. Anything less is VOID: the difference is not there to measure. MET: the number is inside the bar sealed with it. HELD: a pattern came out in both halves, breaking what it should break and sparing what it should spare.
+
+What the two ablations do. No junctions: every junction is closed from the first cell on; cells still divide, and no cell can tell another anything. Flat voltage: at the cut every cell is put at one voltage and rests there; the junctions stay open, and a newborn cell reads the same level wherever it is born.
 
 ## The chain mode
 
@@ -128,6 +134,13 @@ Heal distance, in plain words: for every cell of one body, how far away the near
 - **The graphics card.** The card's field step equals the kernel's on 24,302,192 numbers across 18 scenes, worst gap 0 (intel gen-12lp); on the software adapter 24,302,192 numbers. Its own mutation gate: 154 of 154 mutants of the shader file caught, 0 unexplained.
 - **Three engines.** 8 of 8 sealed files give the same genome and the same body on the CPU kernel, on intel gen-12lp and on google swiftshader (software).
 - **The page, walked.** 52 of 52 checks passed in headless Chrome with a real pointer.
+- **The live page, walked cold.** Five buyers read the page cold, twice: once as built and once as served at the public address. The public page was also clicked through by a script with a real pointer, and looked at on the machine's own graphics card. Every gap was checked against the page before anything was changed.
+  - **A developmental biologist.** Found: The voltage rule was drawn in a figure and never written as a step. Nothing said what a cell is here, or what a cut does to the cells at its edge. The heal distance was named and not explained. The sources of the rules were only in the long table. The mutation gate was a number with no explanation. Nothing said how a ruling is given, how the sealed cut is placed, or what the flat-voltage arm does to a cell. Done: The voltage has a step of its own. The limits say a cell is one site with no cell types, and the cut step says cells are taken away cleanly. The heal distance is given in plain words under the arms table with its receipt, and in cell widths. The three sources are named in the biologist's section. The gate is explained in plain words in the blueprint. Under the arms table: how a ruling is given, as sealed, and what the two ablations do. The cut step says where the sealed cut falls.
+  - **A materials and structures engineer.** Found: The STL's units and scale were only in the maker's section. Reproducing a design from a genome was not a step. Body lengths was not defined. The arms table carried no receipt. Nothing said what a receipt holds, or what the channel count means for a design. Done: The engineer's section gives the STL in millimetres, one a cell at every tank, a closed skin whose volume is the cells' own; the three steps to reproduce a design; and what a receipt holds. The table has its receipt link. The limits say what the channel count sets and that it does not change how closely the body heals.
+  - **A maker with a 3D printer.** Found: Which files work, and how large. What the heal number means. Which button gives the file to print, and how big the print is. Rungs, organisers, lobes and ticks in plain words. Which control breaks the body on purpose. Done: Start here says any file works up to 256 MB, that 0 is exactly the body it was, and that pressing Genome, STL or Receipt downloads the file, the STL at one millimetre a cell. The maker's section gives the size of a print. The codex in the tank defines the words, says which menu to open, and says what each choice in it does.
+  - **A secondary-school teacher.** Found: No steps for a lesson, no learning outcomes, and no word on which numbers to read with a class. The data answer was written for a signer. Nothing on what a school laptop needs. The flat disc was a caption and not an explanation. Done: The teacher's section has a lesson in five moves, what a class takes from it, the two numbers to read, and a plain line on pupils' data. Deployment says what it needs, the browser it was walked in and the frame rate measured on a laptop's built-in graphics. The flat disc has a step of its own.
+  - **The person who signs it off.** Found: Nothing on users and sessions, on what is held in memory and what is kept, on whether there is a server side, on how updates arrive, on the licence in plain words, or on what comes next. The supplier's terms were missing. Done: The signer's section says there are no users and no sessions, how a new build arrives, the MIT licence in one line, and that the next round is written on the page. Security says there is no server side, what a tab holds while it is open and what the browser keeps. Support and ownership carries the supplier's terms and the basis on which the credited work is used.
+  - **The public page, clicked through and looked at.** Found: On a machine with every processor busy the page did not call itself ready for three minutes: it was waiting for the graphics card to be checked. At 1,440 pixels the two receipts that show two numbers ran into each other. A ruling's answer sat beside its question in some rows and under it in others. A stroke of the brush sent its dabs to the engine one at a time. Done: The page is ready as soon as the tank is growing; the card is checked while it ticks on the kernel and takes the field over when it has given the kernel's numbers. The long receipts are set to fit their columns. Every ruling's question has its own line. A stroke's dabs go to the engine together.
 
 ### Kernel by kernel
 
@@ -163,11 +176,11 @@ Heal distance, in plain words: for every cell of one body, how far away the near
 
 | Tank | Cells | Frames a second, growing | Frames a second, healing | Ticks a second, card finished | Ticks a second, CPU kernel | Ticks a second, the whole loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| laptop: 64 sites a side | 3,683 | **60.1** | **59.9** | 40.8 | 20.7 | 12.6 (on the card) |
-| phone: 48 sites a side | 2,298 | **60.2** | **60.0** | 17.7 | 26.7 | 18.3 (on the card) |
-| tiny cpu node: 40 sites a side | 1,170 | **60.1** | **60.0** | 52.7 | 55.3 | 25.5 (on the card) |
+| laptop: 64 sites a side | 3,683 | **60.1** | **59.9** | 41.2 | 18.8 | 14.8 (on the card) |
+| phone: 48 sites a side | 2,298 | **60.1** | **60.1** | 59.4 | 30.6 | 20.5 (on the card) |
+| tiny cpu node: 40 sites a side | 1,170 | **60.3** | **60.0** | 94.4 | 55.7 | 28.0 (on the card) |
 
-Measured on intel gen-12lp, Chrome/159.0.0.0 headless, 2026-12-28, with the ticking done by a worker beside the page. 12th Gen Intel(R) Core(TM) i7-1255U, 12 logical processors, 15.7 GB of memory. Just before the run the processors were 87 per cent busy with other work and 5.4 GB of memory was free; just after, 100 per cent and 4 GB. Also on the machine at the time: 27 browser processes and 90 script processes that were not this run's.
+Measured on intel gen-12lp, Chrome/159.0.0.0 headless, 2026-12-29, with the ticking done by a worker beside the page. 12th Gen Intel(R) Core(TM) i7-1255U, 12 logical processors, 15.7 GB of memory. Just before the run the processors were 53 per cent busy with other work and 2.2 GB of memory was free; just after, 69 per cent and 2.5 GB. Also on the machine at the time: 16 browser processes and 86 script processes that were not this run's.
 
 ## The science, figure by figure
 

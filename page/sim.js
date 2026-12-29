@@ -71,6 +71,7 @@
   // ---- the graphics card: taken on only if it gives the kernel's numbers ------------------------------------------
   async function tryCard() {
     if (typeof FieldGPU === 'undefined' || !self.navigator || !self.navigator.gpu) { T.why = 'CPU kernel: this browser has no WebGPU'; return; }
+    T.why = 'CPU kernel, while the graphics card is held to it';
     try {
       const adapter = await self.navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) { T.why = 'CPU kernel: no graphics adapter answered'; return; }

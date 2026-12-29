@@ -558,6 +558,7 @@ const ML = (() => {
   // ---- the graphics card: taken on only if it gives the kernel's numbers ----------------------------------------
   async function tryCard() {
     if (typeof FieldGPU === 'undefined' || !navigator.gpu) { S.why = 'CPU kernel: this browser has no WebGPU'; return; }
+    S.why = 'CPU kernel, while the graphics card is held to it';
     try {
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) { S.why = 'CPU kernel: no graphics adapter answered'; return; }
@@ -637,6 +638,9 @@ const ML = (() => {
   }
 
   // ---- start --------------------------------------------------------------------------------------------------------------
+  // ready: the tank is drawn and growing. carded: the graphics card has been held to the kernel, and taken or refused.
+  // The second can take a while on a slow machine, and nothing waits for it: the tank ticks on the kernel meanwhile.
+  let carded = null;
   const ready = (async () => {
     tank = Tank.make($('view'));
     if (!tank) { say('This browser has no WebGL2, so the tank cannot be drawn here. The kernels still run: every export works.'); }
@@ -645,12 +649,13 @@ const ML = (() => {
     plant(bytesOf(BUILT_IN), `the word ${BUILT_IN}`);             // already growing before anyone touches a control
     requestAnimationFrame(draw);
     loop();
-    if (beside$ === null) await tryCard(); else await beside$;    // the worker takes the card on; with no worker the page does
-    S.pending = false;
-    if ($('size').value === 'auto' && pick(facts()).rung !== S.rung) act(again);   // the card may have changed which tank this device gets
+    // the worker takes the card on; with no worker the page does. If the answer changes which tank this device gets,
+    // the tank is planted again at that size, unless the visitor has already made something of their own in it
+    const untouched = () => S.mode === 'body' && S.cuts.length === 0 && S.seedName === `the word ${BUILT_IN}`;
+    carded = (beside$ === null ? tryCard() : beside$).then(() => { S.pending = false; if ($('size').value === 'auto' && pick(facts()).rung !== S.rung && untouched()) act(again); return true; });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     return true;
   })();
 
-  return { S, ready, act, take, plant, plantChain, cutAlong, makeCut, out, theReceipt, numbers, resting, bench, fresh, pace, sim, get tank() { return tank; } };
+  return { S, ready, get carded() { return carded; }, act, take, plant, plantChain, cutAlong, makeCut, out, theReceipt, numbers, resting, bench, fresh, pace, sim, get tank() { return tank; } };
 })();

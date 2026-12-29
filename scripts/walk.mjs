@@ -36,10 +36,12 @@ try {
 
   // 1 · it is already growing
   check('the page starts', await ev('ML.ready.then(() => true)', 180000));
+  await until('ML.S.b && ML.S.b.cells > 1', 60000, 200);            // nothing is touched: it is given a moment to be seen growing
   const first = await state();
   check('a body is growing from the built-in word before anything is touched', first.mode === 'body' && first.cells > 1 && /morpholab/.test(first.say), { cells: first.cells, say: first.say.slice(0, 60) });
   check('the tank is the first screen: nothing above it', await ev('document.getElementById("tank").getBoundingClientRect().top === 0 && document.body.firstElementChild.id === "tank"'));
   check('the engine says what it is running on', /graphics card|CPU kernel/.test(first.why), first.why);
+  await ev('ML.carded.then(() => true)', 900000);                   // the card has been held to the kernel, and taken or refused
   const self = await ev('JSON.stringify(ML.S.selfCheck || null)').then(JSON.parse);
   check('the graphics card was held to the kernel before it was used, or was not used', self === null ? /CPU kernel/.test(first.why) : self.checks > 10000, self);
   await page.shot('out/walk/01-growing.png');

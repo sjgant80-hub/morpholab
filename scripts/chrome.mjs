@@ -5,7 +5,7 @@
 // a real key and a real pointer.   openChrome({ headless, args, width, height }) → { page(url), close() }
 import { spawn } from 'node:child_process';
 import { get } from 'node:http';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { browserPath } from '../vendor/live-weights/browser.mjs';
@@ -15,6 +15,12 @@ export const serve = serveRepo;
 export async function openChrome(opt = {}) {
   const exe = browserPath(); if (!exe) throw new Error('no Google Chrome on this machine');
   const dir = mkdtempSync(join(tmpdir(), 'ml-chrome-')), W = opt.width || 1600, H = opt.height || 900;
+  // a profile an earlier run could not delete (its browser still held a file when it closed) is deleted now, once it is
+  // two hours old: nothing of this build's is left behind in the temp folder
+  for (const d of readdirSync(tmpdir())) {
+    if (!d.startsWith('ml-chrome-') || join(tmpdir(), d) === dir) continue;
+    try { if (Date.now() - statSync(join(tmpdir(), d)).mtimeMs > 7200000) rmSync(join(tmpdir(), d), { recursive: true, force: true }); } catch { /* still held: the next run takes it */ }
+  }
   const args = [...(opt.headless === false ? [] : ['--headless=new']), `--user-data-dir=${dir}`, '--remote-debugging-port=0', '--enable-unsafe-webgpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--window-size=${W},${H}`, '--hide-scrollbars', ...(process.env.ML_CHROME_ARGS ? process.env.ML_CHROME_ARGS.split(' ') : []), ...(opt.args || []), 'about:blank'];
   const proc = spawn(exe, args, { stdio: 'ignore', windowsHide: true });
   let port = null;
@@ -61,6 +67,6 @@ export async function openChrome(opt = {}) {
     };
   };
   proc.unref();
-  const close = async () => { try { const done = new Promise((r) => { ws.onclose = r; setTimeout(r, 2000).unref(); }); ws.close(); await done; } catch {} kill(); await new Promise((r) => setTimeout(r, 900)); try { rmSync(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 400 }); } catch {} };   // the throwaway profile goes with the browser
+  const close = async () => { try { const done = new Promise((r) => { ws.onclose = r; setTimeout(r, 2000).unref(); }); ws.close(); await done; } catch {} kill(); await new Promise((r) => setTimeout(r, 900)); try { rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); } catch {} };   // the throwaway profile goes with the browser
   return { page, close };
 }

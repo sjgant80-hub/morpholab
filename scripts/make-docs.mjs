@@ -6,7 +6,7 @@
 //   node scripts/make-docs.mjs --md       the Markdown and the README only (no browser)
 //   node scripts/make-docs.mjs --check    (CI) the committed Markdown and README are exactly what the records produce
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { load, facts, reds, brochureItems, HOW_STEPS, LIMITS, KERNEL_SAYS, ORGAN_SAYS, NAMES, PLAN } from '../src/claims.mjs';
+import { load, facts, reds, brochureItems, HOW_STEPS, WORDS, LIMITS, KERNEL_SAYS, ORGAN_SAYS, NAMES, PLAN } from '../src/claims.mjs';
 import { MODEL, ARMS } from '../kernel/params.mjs';
 import { TANKS } from '../kernel/device.mjs';
 import { SEALED } from '../src/run.mjs';
@@ -53,7 +53,7 @@ ${s ? `- **The heal.** 30% of the body is cut away. Just cut, it is ${f4(F.heal.
 
 ## How it grows, cuts and heals
 
-${HOW_STEPS.map((x) => `- ${plain(x)}`).join('\n')}
+${[WORDS, ...HOW_STEPS].map((x) => `- ${plain(x)}`).join('\n')}
 
 ## The sealed experiment
 
@@ -68,6 +68,10 @@ ${rulingRows}
 ${armRows}
 
 Heal distance, in plain words: for every cell of one body, how far away the nearest cell of the other body is; the average of that, taken both ways, divided by the longest side of the uncut body. It is the Chamfer distance. 0 is the same body, cell for cell. The stored blueprint is handed the answer.
+
+How a ruling is given, as it was sealed. MEASURED: the rung law is at least ${F.run.margin} times closer on the mean, and closer in at least ${Math.ceil(F.run.wins * F.n)} of the ${F.n} seeds. Anything less is VOID: the difference is not there to measure. MET: the number is inside the bar sealed with it. HELD: a pattern came out in both halves, breaking what it should break and sparing what it should spare.
+
+What the two ablations do. No junctions: every junction is closed from the first cell on; cells still divide, and no cell can tell another anything. Flat voltage: at the cut every cell is put at one voltage and rests there; the junctions stay open, and a newborn cell reads the same level wherever it is born.
 
 ## The chain mode
 
@@ -94,7 +98,7 @@ ${LIMITS.map((x) => `- ${plain(x)}`).join('\n')}
 - **The graphics card.** ${par || parSw ? `The card's field step equals the kernel's on ${n0((par || parSw).checks)} numbers across ${(par || parSw).scenes} scenes, worst gap ${(par || parSw).worst}${par ? ` (${par.adapter})` : ''}${parSw ? `; on the software adapter ${n0(parSw.checks)} numbers` : ''}.` : 'Being measured.'} ${w ? `Its own mutation gate: ${w.killed} of ${w.total} mutants of the shader file caught, ${w.survived} unexplained.` : ''}
 - **Three engines.** ${ad && ad.whole ? `${ad.agree} of ${ad.files.length} sealed files give the same genome and the same body on the CPU kernel, on ${ad.adapters.hardware} and on ${ad.adapters.software}.` : 'The three-way run is made when the graphics card is free.'}
 - **The page, walked.** ${walk ? `${walk.checks.filter((c) => c.ok).length} of ${walk.checks.length} checks passed in headless Chrome with a real pointer.` : 'Being walked.'}
-
+${R.personas ? `- **The live page, walked cold.** ${R.personas.how}\n${R.personas.walkers.map((w) => `  - **${w.who}.** Found: ${w.found} Done: ${w.done}`).join('\n')}\n` : ''}
 ### Kernel by kernel
 
 ${gateRows}
